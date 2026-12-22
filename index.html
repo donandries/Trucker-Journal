@@ -1668,7 +1668,7 @@
         : [l.origin, l.destination].filter(Boolean);
       const shortTripDate = (iso) => {
         const dt = parseISODate(iso);
-        return dt ? dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : (iso || '');
+        return dt ? dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }) : (iso || '');
       };
       const puDateShort = shortTripDate(l.pickupDate);
       const delDateShort = shortTripDate(l.deliveryDate);
@@ -1684,21 +1684,21 @@
             const isLast = i === allStops.length - 1;
             const dot = isFirst ? '<span class="route-dot-pu"></span>' : (isLast ? '<span class="route-dot-del"></span>' : '<span class="route-dot-mid"></span>');
             const dtLabel = isFirst ? puDateShort : (isLast ? delDateShort : '');
-            const row = `<div class="flex items-center justify-between gap-3 w-full">
+            const row = `<div class="flex items-center justify-between gap-2 w-full">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="w-[10px] flex justify-center shrink-0">${dot}</span>
                 <span class="text-white font-semibold text-[13px] sm:text-sm truncate">${esc(st)}</span>
               </div>
-              ${dtLabel ? `<span class="text-[11px] font-medium text-slate-400 shrink-0 tnum">${esc(dtLabel)}</span>` : ''}
+              ${dtLabel ? `<span class="text-[10.5px] sm:text-[11px] font-medium text-slate-400 shrink-0 whitespace-nowrap tnum">${esc(dtLabel)}</span>` : ''}
             </div>`;
             return row + (!isLast ? arrowSvg : '');
           }).join('') + `</div>`
-        : `<div class="flex items-center justify-between gap-3 w-full">
+        : `<div class="flex items-center justify-between gap-2 w-full">
             <div class="flex items-center gap-2 min-w-0">
               <span class="w-[10px] flex justify-center shrink-0"><span class="route-dot-pu"></span></span>
               <span class="text-white font-semibold text-[13px] sm:text-sm truncate">${esc(l.origin || 'Stop')}</span>
             </div>
-            ${puDateShort ? `<span class="text-[11px] font-medium text-slate-400 shrink-0 tnum">${esc(puDateShort)}</span>` : ''}
+            ${puDateShort ? `<span class="text-[10.5px] sm:text-[11px] font-medium text-slate-400 shrink-0 whitespace-nowrap tnum">${esc(puDateShort)}</span>` : ''}
           </div>`;
       const stopBadge = Number(l.extraStops) > 0
         ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">+${l.extraStops} extra (+$${l.extraStops * extraStopPayRate})</span>`
