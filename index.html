@@ -128,14 +128,11 @@
         <div class="min-w-0">
           <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">Truckers <span class="text-sky-400">Journal</span></h1>
           <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
-            <button type="button" id="headerCompanyBtn" title="Tap to set Company Name" class="btn-tap inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700/80 text-slate-200 font-semibold cursor-pointer max-w-[170px]">
+            <button type="button" id="headerCompanyBtn" title="Tap to set Company Name" class="btn-tap inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700/80 text-slate-200 font-semibold cursor-pointer max-w-[125px] sm:max-w-[180px] min-w-0">
               <span id="headerCompanyLabel" class="truncate">Driver Log</span> <i data-lucide="pencil" class="w-2.5 h-2.5 opacity-70 shrink-0"></i>
             </button>
-            <button type="button" id="headerRateBtn" title="Tap to change Pay per Mile" class="btn-tap inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 font-semibold cursor-pointer">
-              <span id="headerRateLabel">$0.75/mi</span> <i data-lucide="pencil" class="w-2.5 h-2.5 opacity-80"></i>
-            </button>
-            <button type="button" id="headerUnitBtn" title="Tap to set default Unit #" class="btn-tap inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 font-semibold cursor-pointer">
-              <span id="headerUnitLabel">UNIT —</span> <i data-lucide="pencil" class="w-2.5 h-2.5 opacity-80"></i>
+            <button type="button" id="headerRateBtn" title="Tap to change Pay per Mile" class="btn-tap inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 font-semibold cursor-pointer shrink-0 whitespace-nowrap">
+              <span id="headerRateLabel">$0.75/mi</span> <i data-lucide="pencil" class="w-2.5 h-2.5 opacity-80 shrink-0"></i>
             </button>
           </div>
         </div>
@@ -901,8 +898,6 @@
       const formRate = document.getElementById('fRate');
       const editId = document.getElementById('editLoadId');
       if (formRate && (!editId || !editId.value)) formRate.value = driverRate.toFixed(2);
-      const hdrUnit = document.getElementById('headerUnitLabel');
-      if (hdrUnit) hdrUnit.textContent = defaultUnit ? `UNIT ${defaultUnit}` : 'UNIT —';
       const hdrCo = document.getElementById('headerCompanyLabel');
       if (hdrCo) hdrCo.textContent = companyName || 'Driver Log';
       const formUnit = document.getElementById('fUnit');
@@ -2376,7 +2371,6 @@
       document.querySelectorAll('.preset-wk-btn').forEach(btn => btn.addEventListener('click', () => applyNewWeekNum(btn.dataset.presetWk)));
 
       // Default Unit # Modal
-      document.getElementById('headerUnitBtn').addEventListener('click', openUnitModal);
       document.getElementById('unitModalCloseBtn').addEventListener('click', closeUnitModal);
       document.getElementById('unitModalCancelBtn').addEventListener('click', closeUnitModal);
       document.getElementById('unitClearBtn').addEventListener('click', () => applyNewUnit(''));
