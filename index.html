@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Truckers Journal (Clean App)</title>
+  <meta name="theme-color" content="#090e1a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Truckers Journal">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230ea5e9'/%3E%3Cstop offset='1' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Cpath d='M52 88h24V34H20v54h12m64 0h10V70a18 18 0 0 0-5-12l-10-10H72v40h4' fill='none' stroke='%23090e1a' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='42' cy='90' r='11' fill='%23090e1a'/%3E%3Ccircle cx='88' cy='90' r='11' fill='%23090e1a'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230ea5e9'/%3E%3Cstop offset='1' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Cpath d='M52 88h24V34H20v54h12m64 0h10V70a18 18 0 0 0-5-12l-10-10H72v40h4' fill='none' stroke='%23090e1a' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='42' cy='90' r='11' fill='%23090e1a'/%3E%3Ccircle cx='88' cy='90' r='11' fill='%23090e1a'/%3E%3C/svg%3E">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'] },
+          colors: {
+            canvas: '#090e1a',
+            surface: '#111827',
+            elevated: '#172033',
+            line: '#1e293b'
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    html, body { background-color: #090e1a; color: #f1f5f9; font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .card { background: #111827; border: 1px solid #1e293b; border-radius: 1rem; }
+    .card-hover { transition: border-color 150ms ease, background-color 150ms ease; }
+    .card-hover:hover { border-color: #334155; background: #151f32; }
+    .input-field {
+      width: 100%; background: #0b1220; border: 1px solid #263349; color: #f8fafc;
+      border-radius: 0.75rem; padding: 0.65rem 0.85rem; font-size: 0.9rem; outline: none;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .input-field:focus { border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15); }
+    .tab-btn.active { background: rgba(56, 189, 248, 0.14); color: #38bdf8; border-color: rgba(56, 189, 248, 0.35); }
+    .mobile-tab.active { color: #38bdf8; }
+    .fade-in { animation: fadeIn 180ms ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes roadLoaderMove {
+      0% { background-position: 0 0; }
+      100% { background-position: 36px 0; }
+    }
+    .road-loader-bar {
+      height: 3px;
+      border-radius: 999px;
+      background-image: repeating-linear-gradient(90deg, #38bdf8 0px, #38bdf8 10px, transparent 10px, transparent 18px);
+      background-size: 36px 3px;
+      animation: roadLoaderMove 0.65s linear infinite;
+    }
+    .week-accordion {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+    }
+    .week-accordion.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .week-accordion > div { overflow: hidden; }
+    .btn-tap { transition: transform 120ms ease, background-color 150ms ease, border-color 150ms ease; }
+    .btn-tap:active { transform: scale(0.97); }
+    .ac-dropdown {
+      position: absolute; left: 0; right: 0; top: 100%; margin-top: 4px; z-index: 40;
+      background: #0f172a; border: 1px solid #334155; border-radius: 0.75rem;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55); max-height: 220px; overflow-y: auto;
+    }
+    .ac-item {
+      padding: 0.55rem 0.75rem; font-size: 0.78rem; color: #e2e8f0; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.45);
+    }
+    .ac-item:last-child { border-bottom: none; }
+    .ac-item:hover { background: rgba(56, 189, 248, 0.14); color: #ffffff; }
+    @media (prefers-reduced-motion: reduce) {
+      .road-loader-bar { animation: none !important; }
+    }
+    .km-sub {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: #67e8f9;
+      opacity: 0.78;
+      line-height: 1.15;
+      display: block;
+    }
+    .ring-progress {
+      transition: stroke-dashoffset 1100ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bar-progress {
+      transition: width 1100ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .milestone-card {
+      transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease;
+    }
+    .milestone-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-24 md:pb-10">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-[#090e1a]/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center shrink-0 shadow-lg shadow-sky-900/30">
+          <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/>
+            <circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">Truckers <span class="text-sky-400">Journal</span></h1>
+          <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
+            <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-slate-800/90 text-slate-300 font-medium">Driver Log</span>
+            <button type="button" id="headerRateBtn" title="Tap to change Pay per Mile" class="btn-tap inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 font-semibold cursor-pointer">
+              <span id="headerRateLabel">$0.75/mi</span> <i data-lucide="pencil" class="w-2.5 h-2.5 opacity-80"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desktop Nav (EXACTLY 3 Tabs) -->
+      <nav class="hidden md:flex items-center gap-1.5 bg-slate-900/90 border border-slate-800 rounded-xl p-1">
+        <button data-tab="current" class="tab-btn active flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-400 hover:text-slate-200 transition">
+          <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i> Current
+        </button>
+        <button data-tab="weeks" class="tab-btn flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-400 hover:text-slate-200 transition">
+          <i data-lucide="layers" class="w-3.5 h-3.5"></i> Weeks
+        </button>
+        <button data-tab="stats" class="tab-btn flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-400 hover:text-slate-200 transition">
+          <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i> Stats
+        </button>
+      </nav>
+
+      <!-- Header Quick Action -->
+      <button id="headerAddBtn" class="btn-tap flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs shrink-0 shadow-md shadow-sky-900/30">
+        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+        <span>Add Trip</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 space-y-5">
+
+    <!-- ==================== TAB 1: CURRENT WEEK ==================== -->
+    <section id="view-current" class="space-y-4 fade-in">
+      <div id="currentWeekCard"></div>
+    </section>
+
+    <!-- ==================== TAB 2: ALL PREVIOUS WEEKS ==================== -->
+    <section id="view-weeks" class="hidden space-y-4 fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">Previous Weeks (Mon–Sun)</h2>
+          <p id="weeksSubtitle" class="text-xs text-slate-400">Newest first — tap any week for its chronological trip list.</p>
+        </div>
+        <div class="relative w-full sm:w-72">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="searchInput" type="text" placeholder="Search city, week #, date..." class="input-field pl-9 py-2 text-xs">
+        </div>
+      </div>
+
+      <!-- Clean Universal Filter Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button data-filter="all" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-400 border border-sky-500/35 shrink-0 transition">All Weeks</button>
+        <button data-filter="paid" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white shrink-0 transition">Paid</button>
+        <button data-filter="pending" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white shrink-0 transition">Pending</button>
+        <button id="expandAllBtn" class="ml-auto px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 shrink-0 transition">Expand Recent 3</button>
+      </div>
+
+      <div id="weeksList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== TAB 3: STATS & GRAPHICS ==================== -->
+    <section id="view-stats" class="hidden space-y-5 fade-in">
+      <!-- Top KPIs: YTD vs Company All-Time + Avg + Paid -->
+      <div id="statsKpiGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4"></div>
+      
+
+      <!-- Fun Animated Mileage Stats -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="funStatsGrid"></div>
+
+      <!-- Records & Milestones -->
+      <div class="card p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i> Records &amp; Milestones
+          </h3>
+          <span class="text-[11px] text-cyan-300/80 font-semibold">Miles + km</span>
+        </div>
+        <div id="milestonesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+      </div>
+
+      <!-- Range Selector -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-white">Weekly Trends</h2>
+          <p class="text-xs text-slate-400">Hover any bar or line point for exact weekly figures (mi &amp; km).</p>
+        </div>
+        <div class="inline-flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-xl p-1" id="rangeSelector">
+          <button data-range="8" class="range-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/20 text-sky-400 transition">Last 8 Wks</button>
+          <button data-range="12" class="range-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Last 12 Wks</button>
+          <button data-range="all" class="range-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">All Weeks</button>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="card p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-white">Weekly Earnings Trend</h3>
+              <p class="text-[11px] text-slate-400">Paid $ (emerald) vs. Est. Earnings (amber)</p>
+            </div>
+            <span id="chartPayBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400"></span>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="payChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-white">Weekly Miles Trend</h3>
+              <p class="text-[11px] text-slate-400">Logged miles (cyan) vs. range average</p>
+            </div>
+            <span id="chartMilesBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-400"></span>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="milesChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Export, Share to Drive & Import Backup -->
+      <div class="card p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white">Backup &amp; Restore</h3>
+            <p class="text-xs text-slate-400">Changes save automatically on this device. Back up to Google Drive or restore anytime.</p>
+          </div>
+          <span id="lastBackupLabel" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-800/90 text-slate-400 border border-slate-700/70">Last backed up: Never</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="shareDriveBtn" class="btn-tap flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow-md shadow-emerald-950/30">
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Share / Save to Drive
+          </button>
+          <button id="importJsonBtn" class="btn-tap flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 text-xs font-semibold border border-sky-500/35">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Import Backup (JSON)
+          </button>
+          <input id="importFileInput" type="file" accept=".json,application/json" class="hidden">
+          <button id="exportCsvBtn" class="btn-tap flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-sky-400"></i> Export CSV
+          </button>
+          <button id="exportJsonBtn" class="btn-tap flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700">
+            <i data-lucide="braces" class="w-3.5 h-3.5 text-emerald-400"></i> Export JSON
+          </button>
+          <button id="resetDataBtn" class="btn-tap flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold border border-rose-500/30">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Data
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ADD / EDIT TRIP SCREEN (MODAL VIEW) ==================== -->
+    <section id="view-log" class="hidden space-y-4 fade-in">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button type="button" id="backFromLogBtn" class="btn-tap p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700" title="Back">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+          <div>
+            <h2 id="formTitle" class="text-lg font-bold text-white">Add New Trip</h2>
+            <p class="text-xs text-slate-400">Auto-detects Deadhead from your previous delivery &amp; calculates $45 extra stops.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <form id="loadForm" class="card p-5 space-y-4 lg:col-span-2">
+          <input type="hidden" id="editLoadId" value="">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Week # (Display)</label>
+              <input id="fWeek" type="number" min="1" max="999" required class="input-field" placeholder="1">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Unit #</label>
+              <input id="fUnit" type="text" value="" placeholder="Unit #" required class="input-field">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Pickup Date</label>
+              <input id="fPickupDate" type="date" required class="input-field">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Delivery Date</label>
+              <input id="fDeliveryDate" type="date" class="input-field">
+            </div>
+          </div>
+
+          <!-- Auto-Detected Deadhead Banner -->
+          <div id="autoDhBox" class="hidden rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs min-w-0">
+              <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold text-[10px] shrink-0">AUTO DH</span>
+              <span id="autoDhLabel" class="text-slate-200 font-medium truncate"></span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="autoDhMilesBadge" class="text-[11px] font-bold text-amber-300"></span>
+              <a id="autoDhMapsLink" href="https://www.google.com/maps" target="_blank" rel="noopener" class="text-[11px] font-semibold text-sky-400 hover:text-sky-300 inline-flex items-center gap-1">
+                Maps <i data-lucide="external-link" class="w-3 h-3"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- Dynamic Multi-Stop Lists -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-sky-400 flex items-center gap-1.5">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Pickups
+                </span>
+                <button type="button" id="addPickupBtn" class="btn-tap inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-[11px] font-bold">
+                  <i data-lucide="plus" class="w-3 h-3"></i> Add Pickup
+                </button>
+              </div>
+              <div id="pickupsContainer" class="space-y-2"></div>
+              <p class="text-[10px] text-slate-500">1st pickup included. Each extra pickup = <strong class="text-emerald-400">+$45</strong>.</p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                  <i data-lucide="flag" class="w-3.5 h-3.5"></i> Deliveries
+                </span>
+                <button type="button" id="addDeliveryBtn" class="btn-tap inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold">
+                  <i data-lucide="plus" class="w-3 h-3"></i> Add Delivery
+                </button>
+              </div>
+              <div id="deliveriesContainer" class="space-y-2"></div>
+              <p class="text-[10px] text-slate-500">1st delivery included. Each extra delivery = <strong class="text-emerald-400">+$45</strong>.</p>
+            </div>
+          </div>
+
+          <!-- Auto-Distance Bar + Google Maps Verification -->
+          <div class="rounded-xl bg-[#0b1220] border border-slate-800 overflow-hidden">
+            <div id="distRoadLoader" class="hidden road-loader-bar w-full"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2.5 p-3">
+              <div class="flex items-center gap-2 min-w-0">
+                <span id="distStatusDot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
+                <span id="distStatusText" class="text-[11px] text-slate-400 truncate">Type city/state stops for autocomplete &amp; auto driving miles (OSRM).</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="calcMilesBtn" class="btn-tap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-[11px] font-semibold">
+                  <i data-lucide="route" class="w-3.5 h-3.5"></i> Calc Miles
+                </button>
+                <a id="gmapsVerifyBtn" href="https://www.google.com/maps" target="_blank" rel="noopener" class="btn-tap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 text-[11px] font-semibold">
+                  <i data-lucide="external-link" class="w-3.5 h-3.5 text-emerald-400"></i> Verify on Google Maps
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Miles, Rate, Detention -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Loaded Miles</label>
+              <input id="fLoadedMiles" type="number" min="0" step="1" value="0" required class="input-field">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Deadhead (DH)</label>
+              <input id="fDhMiles" type="number" min="0" step="1" value="0" class="input-field">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Rate / Mile ($)</label>
+              <input id="fRate" type="number" step="0.01" min="0" value="0.75" required class="input-field">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Detention ($)</label>
+              <input id="fDetention" type="number" min="0" step="1" value="0" class="input-field">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Notes</label>
+            <input id="fNotes" type="text" class="input-field" placeholder="Load #, broker, delay notes, or detention details...">
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button type="submit" id="submitLoadBtn" class="btn-tap flex-1 sm:flex-none px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/40">
+              <i data-lucide="save" class="w-4 h-4"></i> Save Trip
+            </button>
+            <button type="button" id="cancelEditBtn" class="btn-tap px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm">
+              Cancel
+            </button>
+          </div>
+        </form>
+
+        <!-- Live Pay Preview Card -->
+        <div class="card p-5 space-y-4 h-fit bg-gradient-to-b from-[#131e33] to-[#111827] border-sky-500/25">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-sky-400 text-xs font-bold uppercase tracking-wider">
+              <i data-lucide="calculator" class="w-4 h-4"></i> Live Pay Preview
+            </div>
+            <span id="previewStopBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">Normal ($0 extra)</span>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Estimated Trip Pay</div>
+            <div id="previewTotal" class="text-4xl font-extrabold text-emerald-400 tracking-tight mt-1">$0.00</div>
+          </div>
+          <div id="previewFormula" class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-[11px] text-slate-300 font-mono leading-relaxed">
+            Linehaul (0 × $0.75) + Extra Stops (0 × $45) + Detention ($0) = $0.00
+          </div>
+          <div class="space-y-2 pt-2 border-t border-slate-800 text-xs">
+            <div class="flex justify-between"><span class="text-slate-400">Total Miles (Loaded + DH)</span><span id="previewMiles" class="font-semibold text-white">0 mi</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Linehaul (mi × rate)</span><span id="previewLinehaul" class="font-semibold text-sky-400">$0.00</span></div>
+            <div class="flex justify-between"><span id="previewStopsLabel" class="text-slate-400">Extra Stops (0 × $45)</span><span id="previewStops" class="font-semibold text-white">$0.00</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Detention</span><span id="previewDetention" class="font-semibold text-white">$0.00</span></div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-[11px] text-slate-400 leading-relaxed space-y-1">
+            <div><span class="text-slate-500">Route:</span> <span id="previewRoute" class="text-slate-200 font-semibold">—</span></div>
+            <div id="previewWeekEst" class="text-emerald-400/90 font-semibold pt-1 border-t border-slate-800/70">Week 88 Est. Weekly Total: $0.00</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Sticky Navigation (EXACTLY 3 Tabs) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0b1120]/95 backdrop-blur-lg border-t border-slate-800 px-2 py-1.5 grid grid-cols-3 gap-1">
+    <button data-tab="current" class="mobile-tab active flex flex-col items-center gap-0.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-400">
+      <i data-lucide="calendar-clock" class="w-4 h-4"></i><span>Current</span>
+    </button>
+    <button data-tab="weeks" class="mobile-tab flex flex-col items-center gap-0.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-400">
+      <i data-lucide="layers" class="w-4 h-4"></i><span>Weeks</span>
+    </button>
+    <button data-tab="stats" class="mobile-tab flex flex-col items-center gap-0.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-400">
+      <i data-lucide="bar-chart-3" class="w-4 h-4"></i><span>Stats</span>
+    </button>
+  </nav>
+
+  <!-- Pay Per Mile Rate Modal -->
+  <div id="rateModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card max-w-sm w-full p-5 space-y-4 border-emerald-500/30 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i data-lucide="dollar-sign" class="w-4 h-4 text-emerald-400"></i> Set Pay Per Mile
+        </h3>
+        <button id="rateModalCloseBtn" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Applies to new trip defaults and live <strong class="text-slate-200">Est. Pay</strong> previews. Historical Gmail statement-paid amounts stay untouched.
+      </p>
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" data-preset-rate="0.65" class="preset-rate-btn py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">$0.65</button>
+        <button type="button" data-preset-rate="0.70" class="preset-rate-btn py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">$0.70</button>
+        <button type="button" data-preset-rate="0.75" class="preset-rate-btn py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">$0.75</button>
+        <button type="button" data-preset-rate="0.80" class="preset-rate-btn py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">$0.80</button>
+        <button type="button" data-preset-rate="0.85" class="preset-rate-btn py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">$0.85</button>
+        <button type="button" data-preset-rate="0.90" class="preset-rate-btn py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">$0.90</button>
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-400 mb-1">Custom Rate ($ / mile)</label>
+        <input id="customRateInput" type="number" step="0.01" min="0.01" max="10" class="input-field font-bold text-emerald-400 text-base" placeholder="0.75">
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="rateCancelBtn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">Cancel</button>
+        <button id="rateSaveBtn" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">Save Rate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Week Number Personalization Modal -->
+  <div id="weekNumModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card max-w-sm w-full p-5 space-y-4 border-sky-500/30 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i data-lucide="hash" class="w-4 h-4 text-sky-400"></i> Set Current Week #
+        </h3>
+        <button id="weekModalCloseBtn" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Personalize your starting week label (e.g., <strong class="text-white">Week 1</strong> or <strong class="text-white">Week 12</strong>). Actual Monday–Sunday calendar dates stay intact and future weeks count up automatically (N, N+1, N+2...).
+      </p>
+      <div class="flex gap-2">
+        <button type="button" data-preset-wk="1" class="preset-wk-btn flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">Week 1</button>
+        <button type="button" data-preset-wk="52" class="preset-wk-btn flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">Week 52</button>
+        <button type="button" data-preset-wk="12" class="preset-wk-btn flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">Week 12</button>
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-400 mb-1">Current Week Number</label>
+        <input id="customWeekNumInput" type="number" step="1" min="1" max="999" class="input-field font-bold text-sky-400 text-base" placeholder="1">
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="weekModalCancelBtn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">Cancel</button>
+        <button id="weekModalSaveBtn" class="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition">Save Week #</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card max-w-sm w-full p-5 space-y-4 border-slate-700 shadow-2xl">
+      <h3 id="confirmTitle" class="text-base font-bold text-white">Confirm Action</h3>
+      <p id="confirmMessage" class="text-xs text-slate-300 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="confirmCancelBtn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">Cancel</button>
+        <button id="confirmOkBtn" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-20 md:bottom-6 right-4 z-50 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-xs font-semibold text-white shadow-xl flex items-center gap-2">
+    <span id="toastIcon" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastText">Saved</span>
+  </div>
+
+  <script>
+    // ====== BLANK PUBLIC DEFAULT (ZERO PERSONAL DATA) ======
+    const DEFAULT_LOADS = [];
+    const DEFAULT_WEEKS_META = [];
+    const STATEMENTS = [];
+
+    const STORAGE_LOADS_KEY = 'truckers_journal_public_loads_v1';
+    const STORAGE_META_KEY = 'truckers_journal_public_meta_v1';
+    const STORAGE_RATE_KEY = 'truckers_journal_public_rate_v1';
+    const STORAGE_OFFSET_KEY = 'truckers_journal_public_offset_v1';
+    const STORAGE_LAST_BACKUP_KEY = 'truckers_journal_last_backup_v1';
+    const CURRENT_WEEK_NUM = 88;
+    const CURRENT_WEEK_MON = '2026-12-21';
+
+    let loads = [];
+    let weeksMeta = [];
+    let driverRate = 0.75;
+    let weekOffset = -87; // displayWeek = rawWeek + weekOffset
+    let currentTab = 'current';
+    let lastMainTab = 'current';
+    let chartRange = '8';
+    let currentFilter = 'all';
+    let searchTerm = '';
+    let expandedWeeks = new Set();
+    let currentWeekExpanded = true;
+    let milesChartInstance = null;
+    let payChartInstance = null;
+    let confirmCallback = null;
+
+    // Multi-stop & Auto-DH form state
+    let formPickups = [''];
+    let formDeliveries = [''];
+    let autoPrevDelivery = '';
+    let autoDhFrom = '';
+    let autoDhTo = '';
+    let autoDistTimer = null;
+    let autoDhTimer = null;
+    let acTimers = {};
+    const geocodeCache = new Map();
+
+    // ====== STORAGE ======
+    function loadState() {
+      try {
+        const sl = localStorage.getItem(STORAGE_LOADS_KEY);
+        const sm = localStorage.getItem(STORAGE_META_KEY);
+        const sr = localStorage.getItem(STORAGE_RATE_KEY);
+        const so = localStorage.getItem(STORAGE_OFFSET_KEY);
+        loads = sl ? JSON.parse(sl) : JSON.parse(JSON.stringify(DEFAULT_LOADS));
+        weeksMeta = sm ? JSON.parse(sm) : JSON.parse(JSON.stringify(DEFAULT_WEEKS_META));
+        const pr = sr ? parseFloat(sr) : 0.75;
+        driverRate = (!isNaN(pr) && pr > 0) ? pr : 0.75;
+        const po = so ? parseInt(so, 10) : -87;
+        weekOffset = isNaN(po) ? -87 : po;
+      } catch (e) {
+        loads = JSON.parse(JSON.stringify(DEFAULT_LOADS));
+        weeksMeta = JSON.parse(JSON.stringify(DEFAULT_WEEKS_META));
+        driverRate = 0.75;
+        weekOffset = -87;
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_LOADS_KEY, JSON.stringify(loads));
+        localStorage.setItem(STORAGE_META_KEY, JSON.stringify(weeksMeta));
+        localStorage.setItem(STORAGE_RATE_KEY, String(driverRate));
+        localStorage.setItem(STORAGE_OFFSET_KEY, String(weekOffset));
+      } catch (e) {}
+    }
+
+    // ====== HELPERS ======
+    function dispWeek(rawW) { return Number(rawW) + weekOffset; }
+    function rawFromDisp(dW) { return Number(dW) - weekOffset; }
+    const KM_PER_MILE = 1.60934;
+    function fmtNum(n) { return Number(n || 0).toLocaleString('en-US'); }
+    function toKm(mi) { return Math.round((Number(mi) || 0) * KM_PER_MILE); }
+    function fmtKm(mi) { return fmtNum(toKm(mi)) + ' km'; }
+    function animateCountUp(el, target, formatter, duration = 700) {
+      if (!el) return;
+      const startTime = performance.now();
+      const step = (now) => {
+        const t = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = formatter(Math.round(target * eased));
+        if (t < 1) requestAnimationFrame(step);
+        else el.textContent = formatter(target);
+      };
+      requestAnimationFrame(step);
+    }
+    function fmtMoney(n, decimals = 0) {
+      return '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    }
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    }
+    function normCity(str) { return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ').replace(/\./g, ','); }
+
+    function showToast(msg, type = 'success') {
+      const el = document.getElementById('toast');
+      const dot = document.getElementById('toastIcon');
+      document.getElementById('toastText').textContent = msg;
+      dot.className = 'w-2 h-2 rounded-full ' + (type === 'error' ? 'bg-rose-400' : type === 'info' ? 'bg-sky-400' : 'bg-emerald-400');
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function askConfirm(title, message, onOk) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onOk;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+    function closeConfirm() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      confirmCallback = null;
+    }
+
+    function parseISODate(dateStr) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(Date.UTC(y, m - 1, d));
+    }
+    function getMondayOf(dateObj) {
+      const d = new Date(dateObj.getTime());
+      const day = d.getUTCDay();
+      d.setUTCDate(d.getUTCDate() + (day === 0 ? -6 : 1 - day));
+      return d;
+    }
+    function formatShortDate(d) {
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+    }
+    function getMonSunRange(startDateStr) {
+      const base = parseISODate(startDateStr);
+      if (!base) return 'Mon–Sun (TBD)';
+      const mon = getMondayOf(base);
+      const sun = new Date(mon.getTime());
+      sun.setUTCDate(mon.getUTCDate() + 6);
+      return `Mon ${formatShortDate(mon)} – Sun ${formatShortDate(sun)}, ${sun.getUTCFullYear()}`;
+    }
+    function getRawWeekForDate(dateStr) {
+      const d = parseISODate(dateStr);
+      const anchor = parseISODate(CURRENT_WEEK_MON);
+      if (!d || !anchor) return CURRENT_WEEK_NUM;
+      const diffDays = Math.round((getMondayOf(d).getTime() - anchor.getTime()) / 86400000);
+      return CURRENT_WEEK_NUM + Math.floor(diffDays / 7);
+    }
+
+    function sortTripsChronologically(trips) {
+      return [...(trips || [])].sort((a, b) => {
+        const da = a.pickupDate || '9999-12-31';
+        const db = b.pickupDate || '9999-12-31';
+        if (da !== db) return da.localeCompare(db);
+        const la = Number(a.loadNo) || 999;
+        const lb = Number(b.loadNo) || 999;
+        if (la !== lb) return la - lb;
+        return String(a.id || '').localeCompare(String(b.id || ''));
+      });
+    }
+
+    function getWeekdayBadge(dateStr) {
+      const d = parseISODate(dateStr);
+      if (!d) return { label: '—', cls: 'bg-slate-800 text-slate-400' };
+      const names = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+      const day = d.getUTCDay();
+      const isWeekend = (day === 0 || day === 6);
+      return {
+        label: names[day],
+        cls: isWeekend
+          ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+          : 'bg-sky-500/15 text-sky-300 border border-sky-500/25'
+      };
+    }
+
+    function getPreviousTripLastDelivery(rawWeekNum, pickupDate, excludeId) {
+      const allSorted = sortTripsChronologically(loads.filter(l => l.id !== excludeId && (l.destination || (l.deliveries && l.deliveries.length))));
+      if (!allSorted.length) return '';
+      const before = allSorted.filter(l => {
+        if (l.pickupDate && pickupDate) {
+          if (l.pickupDate < pickupDate) return true;
+          if (l.pickupDate === pickupDate && l.week <= rawWeekNum) return true;
+          return false;
+        }
+        return l.week <= rawWeekNum;
+      });
+      const prev = before.length ? before[before.length - 1] : allSorted[allSorted.length - 1];
+      if (Array.isArray(prev.deliveries) && prev.deliveries.length) return prev.deliveries[prev.deliveries.length - 1];
+      return prev.destination || '';
+    }
+
+    // ====== AGGREGATION ======
+    function getWeekSummaries() {
+      const stmtMap = new Map(STATEMENTS.map(s => [s.week, s]));
+      const metaMap = new Map(weeksMeta.map(m => [m.week, m]));
+      const weekNums = new Set([...weeksMeta.map(m => m.week), ...loads.map(l => l.week)]);
+      const summaries = [];
+
+      for (const w of Array.from(weekNums).sort((a, b) => a - b)) {
+        const wLoads = loads.filter(l => l.week === w);
+        const meta = metaMap.get(w) || { week: w, startDate: wLoads[0]?.pickupDate || '', rate: w >= 87 ? 0.75 : 0.65, paid: 0, tags: [] };
+        const loadedMiles = wLoads.reduce((s, l) => s + (Number(l.loadedMiles) || 0), 0);
+        const dhMiles = wLoads.reduce((s, l) => s + (Number(l.dhMiles) || 0), 0);
+        const totalMiles = loadedMiles + dhMiles;
+        const stmt = stmtMap.get(w) || null;
+        const paid = stmt ? stmt.stmtPaid : (Number(meta.paid) || 0);
+        const diff = stmt ? (totalMiles - stmt.stmtMiles) : null;
+        const estPay = wLoads.reduce((s, l) => {
+          const m = (Number(l.loadedMiles) || 0) + (Number(l.dhMiles) || 0);
+          const r = paid > 0 ? (Number(l.rate) || meta.rate || 0.65) : driverRate;
+          return s + m * r + (Number(l.extraStops) || 0) * 45 + (Number(l.detention) || 0);
+        }, 0);
+        summaries.push({
+          week: w,
+          dispWeek: dispWeek(w),
+          startDate: meta.startDate || wLoads[0]?.pickupDate || '',
+          rate: meta.rate || (w >= 87 ? 0.75 : 0.65),
+          loads: wLoads, loadCount: wLoads.length,
+          loadedMiles, dhMiles, totalMiles, estPay, paid, stmt, diff
+        });
+      }
+      return summaries;
+    }
+
+    // ====== TABS (3 CLEAN TABS + LOG SCREEN) ======
+    function switchTab(tab) {
+      if (tab !== 'log') lastMainTab = tab;
+      currentTab = tab;
+      ['current', 'weeks', 'stats', 'log'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.tab-btn, .mobile-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === (tab === 'log' ? lastMainTab : tab));
+      });
+      if (tab === 'current') renderCurrent();
+      if (tab === 'weeks') renderWeeks();
+      if (tab === 'stats') renderStats();
+      if (tab === 'log') updateLivePreview();
+      if (window.lucide) lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ====== MODALS: RATE & WEEK # ======
+    function updateRateLabels() {
+      const hdr = document.getElementById('headerRateLabel');
+      if (hdr) hdr.textContent = `$${driverRate.toFixed(2)}/mi`;
+      const formRate = document.getElementById('fRate');
+      const editId = document.getElementById('editLoadId');
+      if (formRate && (!editId || !editId.value)) formRate.value = driverRate.toFixed(2);
+    }
+
+    function openRateModal() {
+      document.getElementById('customRateInput').value = driverRate.toFixed(2);
+      document.querySelectorAll('.preset-rate-btn').forEach(btn => {
+        const match = Math.abs(parseFloat(btn.dataset.presetRate) - driverRate) < 0.001;
+        btn.className = 'preset-rate-btn py-2 rounded-lg text-xs font-bold transition ' + (match ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 hover:bg-slate-700 text-slate-200');
+      });
+      document.getElementById('rateModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeRateModal() { document.getElementById('rateModal').classList.add('hidden'); }
+    function applyNewRate(val) {
+      const n = parseFloat(val);
+      if (isNaN(n) || n <= 0) { showToast('Enter a valid rate above $0.00', 'error'); return; }
+      driverRate = Math.round(n * 100) / 100;
+      saveState();
+      updateRateLabels();
+      updateLivePreview();
+      renderCurrent();
+      if (currentTab === 'weeks') renderWeeks();
+      if (currentTab === 'stats') renderStats();
+      closeRateModal();
+      showToast(`Pay rate updated to $${driverRate.toFixed(2)}/mi`);
+    }
+
+    function openWeekModal() {
+      const curDisp = dispWeek(CURRENT_WEEK_NUM);
+      document.getElementById('customWeekNumInput').value = curDisp;
+      document.querySelectorAll('.preset-wk-btn').forEach(btn => {
+        const match = Number(btn.dataset.presetWk) === curDisp;
+        btn.className = 'preset-wk-btn flex-1 py-2 rounded-lg text-xs font-bold transition ' + (match ? 'bg-sky-500 text-slate-950' : 'bg-slate-800 hover:bg-slate-700 text-slate-200');
+      });
+      document.getElementById('weekNumModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeWeekModal() { document.getElementById('weekNumModal').classList.add('hidden'); }
+    function applyNewWeekNum(val) {
+      const n = parseInt(val, 10);
+      if (isNaN(n) || n < 1) { showToast('Enter a valid week number (1+)', 'error'); return; }
+      weekOffset = n - CURRENT_WEEK_NUM;
+      saveState();
+      renderCurrent();
+      if (currentTab === 'weeks') renderWeeks();
+      if (currentTab === 'stats') renderStats();
+      closeWeekModal();
+      showToast(`Current week set to Week ${n} (future weeks auto-count)`);
+    }
+
+    // ====== SHARED TRIP CARD & CHRONOLOGICAL BODY ======
+    function renderTripCardHtml(l, fallbackRate, tripIndex = 1) {
+      const tot = (Number(l.loadedMiles) || 0) + (Number(l.dhMiles) || 0);
+      const effectiveRate = Number(fallbackRate) || driverRate;
+      const est = tot * effectiveRate + (Number(l.extraStops) || 0) * 45 + (Number(l.detention) || 0);
+      const allStops = (Array.isArray(l.pickups) || Array.isArray(l.deliveries))
+        ? [...(l.pickups || []), ...(l.deliveries || [])].filter(Boolean)
+        : [l.origin, l.destination].filter(Boolean);
+      const routeText = allStops.length > 1
+        ? allStops.map(st => `<span class="text-white font-semibold">${esc(st)}</span>`).join('<span class="text-sky-400 mx-1">→</span>')
+        : `<span class="text-white font-semibold">${esc(l.origin || 'Stop')}</span>`;
+      const stopBadge = Number(l.extraStops) > 0
+        ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">+${l.extraStops} extra (+$${l.extraStops * 45})</span>`
+        : '';
+      const dhRow = (l.dhFrom && l.dhTo && normCity(l.dhFrom) !== normCity(l.dhTo))
+        ? `<div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/25 text-[10px] font-semibold text-amber-300">
+             <span>DH: ${esc(l.dhFrom)} → ${esc(l.dhTo)}</span>
+             ${Number(l.dhMiles) > 0 ? `<span class="text-amber-200">• ${fmtNum(l.dhMiles)} mi (${fmtKm(l.dhMiles)})</span>` : ''}
+           </div>`
+        : '';
+      const wd = getWeekdayBadge(l.pickupDate);
+      return `
+        <div class="rounded-xl bg-slate-900/90 border border-slate-800/90 hover:border-slate-700 p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <div class="flex flex-col items-center gap-1 shrink-0 pt-0.5">
+              <span class="px-1.5 py-0.5 rounded-md bg-slate-800 text-[10px] font-extrabold text-white min-w-[28px] text-center">#${tripIndex}</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold tracking-wider ${wd.cls}">${wd.label}</span>
+            </div>
+            <div class="space-y-1 min-w-0">
+              ${dhRow}
+              <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                <div class="break-words">${routeText}</div>
+                ${stopBadge}
+              </div>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-slate-400">
+                <span>PU: <strong class="text-slate-300">${esc(l.pickupDate || '—')}</strong></span>
+                ${l.deliveryDate ? `<span>Del: <strong class="text-slate-300">${esc(l.deliveryDate)}</strong></span>` : ''}
+                <span><strong class="text-sky-400">${fmtNum(tot)} mi</strong> <span class="text-cyan-300/75 font-medium">(${fmtKm(tot)})</span> <span class="text-slate-500">· ${fmtNum(l.loadedMiles)} ld / ${fmtNum(l.dhMiles)} dh</span></span>
+                <span>$${effectiveRate.toFixed(2)}/mi</span>
+                ${Number(l.detention) > 0 ? `<span class="text-amber-400 font-semibold">Det +$${l.detention}</span>` : ''}
+              </div>
+              ${l.notes ? `<div class="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2 py-0.5 inline-block">${esc(l.notes)}</div>` : ''}
+            </div>
+          </div>
+          <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-800">
+            <div class="text-left sm:text-right">
+              <div class="text-xs font-extrabold text-emerald-400">${fmtMoney(est, 2)} est</div>
+              <div class="text-[10px] text-slate-400">${fmtNum(tot)} mi</div>
+              <div class="text-[9px] text-cyan-300/70 font-semibold">${fmtKm(tot)}</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button data-edit-id="${esc(l.id)}" class="btn-tap p-2 rounded-lg bg-slate-800 hover:bg-sky-500/20 text-slate-300 hover:text-sky-400" title="Edit trip">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button data-delete-id="${esc(l.id)}" class="btn-tap p-2 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400" title="Delete trip">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderChronologicalWeekBody(w, rateToUse, isPaidWeek = false) {
+      const sorted = sortTripsChronologically(w.loads);
+      if (!sorted.length) {
+        if (loads.length === 0) {
+          return `
+            <div class="p-6 text-center rounded-xl bg-slate-900/80 border border-dashed border-sky-500/40 space-y-3">
+              <div class="w-11 h-11 rounded-2xl bg-sky-500/15 text-sky-400 flex items-center justify-center mx-auto">
+                <i data-lucide="compass" class="w-5 h-5"></i>
+              </div>
+              <div class="space-y-1">
+                <h4 class="text-sm font-bold text-white">Welcome to Truckers Journal</h4>
+                <p class="text-xs text-slate-400 max-w-sm mx-auto">Start logging your trips locally on this device, or restore a saved backup JSON file in one tap.</p>
+              </div>
+              <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                <button type="button" id="emptyAddFirstBtn" class="btn-tap inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs shadow-md shadow-sky-900/30">
+                  <i data-lucide="plus-circle" class="w-4 h-4"></i> Add First Trip
+                </button>
+                <button type="button" id="emptyImportBtn" class="btn-tap inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 font-bold text-xs">
+                  <i data-lucide="upload" class="w-4 h-4"></i> Import Backup (JSON)
+                </button>
+              </div>
+            </div>`;
+        }
+        return `<div class="p-5 text-center text-xs text-slate-400 rounded-xl bg-slate-900/60 border border-dashed border-slate-700">No trips logged for Week ${w.dispWeek}.</div>`;
+      }
+      const stopsPay = sorted.reduce((s, l) => s + (Number(l.extraStops) || 0) * 45, 0);
+      const detPay = sorted.reduce((s, l) => s + (Number(l.detention) || 0), 0);
+      const estTotal = w.totalMiles * rateToUse + stopsPay + detPay;
+      const cards = sorted.map((l, idx) => renderTripCardHtml(l, rateToUse, idx + 1)).join('');
+      return `
+        <div class="space-y-2">${cards}</div>
+        <div class="mt-2.5 px-3.5 py-2.5 rounded-xl bg-slate-950/75 border border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="text-slate-400 font-semibold">Week ${w.dispWeek} Summary · ${sorted.length} trip${sorted.length === 1 ? '' : 's'} (Mon → Sun)</span>
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="text-right"><span class="font-bold text-sky-400">${fmtNum(w.totalMiles)} mi</span> <span class="text-[10px] text-cyan-300/75 font-semibold">(${fmtKm(w.totalMiles)})</span></span>
+            ${stopsPay > 0 ? `<span class="text-emerald-400/90 font-semibold">Stops +${fmtMoney(stopsPay, 0)}</span>` : ''}
+            ${detPay > 0 ? `<span class="text-amber-400 font-semibold">Det +${fmtMoney(detPay, 0)}</span>` : ''}
+            <span class="font-extrabold text-emerald-400">${isPaidWeek ? `${fmtMoney(w.paid, 0)} paid` : `${fmtMoney(estTotal, 2)} est`}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function wireEditDeleteButtons(container) {
+      container.querySelectorAll('[data-edit-id]').forEach(btn => {
+        btn.addEventListener('click', (e) => { e.stopPropagation(); startEditLoad(btn.dataset.editId); });
+      });
+      container.querySelectorAll('[data-delete-id]').forEach(btn => {
+        btn.addEventListener('click', (e) => { e.stopPropagation(); deleteLoad(btn.dataset.deleteId); });
+      });
+    }
+
+    // ====== TAB 1: CURRENT WEEK ======
+    function renderCurrent() {
+      const summaries = getWeekSummaries();
+      const map = new Map(summaries.map(w => [w.week, w]));
+      const curr = map.get(CURRENT_WEEK_NUM) || {
+        week: CURRENT_WEEK_NUM, dispWeek: dispWeek(CURRENT_WEEK_NUM), startDate: CURRENT_WEEK_MON,
+        totalMiles: 0, loadedMiles: 0, dhMiles: 0, estPay: 0, paid: 0, loadCount: 0, rate: driverRate, loads: []
+      };
+      const currStopsPay = curr.loads.reduce((s, l) => s + (Number(l.extraStops) || 0) * 45, 0);
+      const currDetPay = curr.loads.reduce((s, l) => s + (Number(l.detention) || 0), 0);
+      const currEstPay = curr.totalMiles * driverRate + currStopsPay + currDetPay;
+      const rangeStr = getMonSunRange(curr.startDate || CURRENT_WEEK_MON);
+
+      const box = document.getElementById('currentWeekCard');
+      box.innerHTML = `
+        <div class="card p-4 sm:p-6 bg-gradient-to-br from-[#0f2238] via-[#111827] to-[#0f2321] border-sky-500/35 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                <button type="button" id="currWeekNumBtn" class="btn-tap inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/35 text-sky-300 cursor-pointer" title="Tap to personalize Week #">
+                  <i data-lucide="calendar-clock" class="w-3 h-3"></i> Week ${curr.dispWeek} <i data-lucide="pencil" class="w-2.5 h-2.5"></i>
+                </button>
+                <button type="button" id="currRateBtn" class="btn-tap inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold cursor-pointer" title="Tap to change Pay per Mile">
+                  $${driverRate.toFixed(2)}/mi <i data-lucide="pencil" class="w-2.5 h-2.5"></i>
+                </button>
+              </div>
+              <div class="text-base sm:text-lg font-bold text-white">${rangeStr}</div>
+              <div class="text-xs text-slate-400 mt-0.5">${curr.loadCount} trip${curr.loadCount === 1 ? '' : 's'} logged · Mon → Sun cycle</div>
+            </div>
+            <button type="button" id="currWeekToggleBtn" class="btn-tap self-start p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700" title="Expand or collapse trips">
+              <i data-lucide="chevron-down" class="w-4 h-4 transition-transform duration-200 ${currentWeekExpanded ? 'rotate-180' : ''}"></i>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-3 border-t border-slate-800/80">
+            <div>
+              <div class="text-[10px] text-slate-400 uppercase font-semibold">Est. Weekly Pay</div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-emerald-400 tracking-tight mt-0.5">${fmtMoney(currEstPay, 2)}</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400 uppercase font-semibold">Total Miles</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-sky-400 mt-0.5">${fmtNum(curr.totalMiles)} mi</div>
+              <span class="km-sub mt-0.5">${fmtKm(curr.totalMiles)}</span>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400 uppercase font-semibold">Extra Stops Pay</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">${fmtMoney(currStopsPay, 0)}</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400 uppercase font-semibold">Active Rate</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-emerald-300 mt-0.5">$${driverRate.toFixed(2)}</div>
+            </div>
+          </div>
+
+          <div class="week-accordion ${currentWeekExpanded ? 'open' : ''}">
+            <div>
+              <div class="pt-3 border-t border-slate-800/80 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Week ${curr.dispWeek} Trips — Mon → Sun (${curr.loadCount})</h3>
+                  <span class="text-[10px] text-slate-500">Tap pencil to edit</span>
+                </div>
+                ${renderChronologicalWeekBody(curr, driverRate, false)}
+              </div>
+            </div>
+          </div>
+
+          <button type="button" id="currWeekBottomAddBtn" class="${loads.length === 0 ? 'hidden' : ''} btn-tap w-full py-3.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-sky-900/35">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i> Add Trip to Week ${curr.dispWeek}
+          </button>
+        </div>
+      `;
+
+      document.getElementById('currWeekNumBtn').addEventListener('click', openWeekModal);
+      document.getElementById('currRateBtn').addEventListener('click', openRateModal);
+      document.getElementById('currWeekToggleBtn').addEventListener('click', () => {
+        currentWeekExpanded = !currentWeekExpanded;
+        renderCurrent();
+      });
+      document.getElementById('currWeekBottomAddBtn').addEventListener('click', () => {
+        openNewTripForm(curr.week);
+      });
+      const emptyAdd = document.getElementById('emptyAddFirstBtn');
+      if (emptyAdd) emptyAdd.addEventListener('click', () => openNewTripForm(curr.week));
+      const emptyImp = document.getElementById('emptyImportBtn');
+      if (emptyImp) emptyImp.addEventListener('click', () => document.getElementById('importFileInput').click());
+      wireEditDeleteButtons(box);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ====== TAB 2: PREVIOUS WEEKS (UNIVERSAL CLEAN VIEW) ======
+    function renderWeeks() {
+      const q = searchTerm.trim().toLowerCase();
+      let summaries = getWeekSummaries().filter(w => w.week !== CURRENT_WEEK_NUM).slice().reverse();
+
+      summaries = summaries.filter(w => {
+        if (currentFilter === 'paid' && w.paid <= 0) return false;
+        if (currentFilter === 'pending' && w.paid > 0) return false;
+        if (q) {
+          const hay = [
+            'w' + w.dispWeek, 'week ' + w.dispWeek, w.startDate,
+            ...w.loads.flatMap(l => [l.origin, l.destination, ...(l.pickups || []), ...(l.deliveries || []), l.notes, l.pickupDate, l.dhFrom, l.dhTo])
+          ].join(' ').toLowerCase();
+          return hay.includes(q);
+        }
+        return true;
+      });
+
+      document.getElementById('weeksSubtitle').textContent = `Showing ${summaries.length} previous week${summaries.length === 1 ? '' : 's'} (newest first, Mon–Sun) — tap to expand.`;
+      const listEl = document.getElementById('weeksList');
+      if (!summaries.length) {
+        listEl.innerHTML = `<div class="card p-10 text-center text-sm text-slate-400">No matching weeks found. Try clearing your search or filter.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = summaries.map(w => {
+        const isOpen = expandedWeeks.has(w.week) || q.length > 0;
+        const rangeStr = getMonSunRange(w.startDate);
+        const isPaid = w.paid > 0;
+        const rateForWeek = isPaid ? (w.rate || 0.65) : driverRate;
+
+        const badge = isPaid
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400">Paid</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400">Pending</span>`;
+
+        const payDisplay = isPaid
+          ? `<div class="text-xs sm:text-sm font-extrabold text-emerald-400">${fmtMoney(w.paid)} paid</div>`
+          : `<div class="text-xs sm:text-sm font-extrabold text-amber-400">${fmtMoney(w.estPay, 0)} est</div>`;
+
+        return `
+          <div class="card overflow-hidden">
+            <button type="button" data-toggle-week="${w.week}" class="btn-tap w-full px-3.5 py-3 flex flex-wrap items-center justify-between gap-2 hover:bg-slate-800/40 text-left">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-xl bg-slate-800/90 border border-slate-700/70 flex flex-col items-center justify-center shrink-0">
+                  <span class="text-[8px] text-slate-400 font-semibold leading-none">WK</span>
+                  <span class="text-sm font-extrabold text-sky-400 leading-tight">${w.dispWeek}</span>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs sm:text-sm font-bold text-white">${rangeStr}</span>
+                    ${badge}
+                  </div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">${w.loadCount} trip${w.loadCount === 1 ? '' : 's'} · ${fmtNum(w.loadedMiles)} ld + ${fmtNum(w.dhMiles)} dh</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 sm:gap-4 shrink-0">
+                <div class="text-right">
+                  <div class="text-xs sm:text-sm font-extrabold text-sky-400 leading-tight">${fmtNum(w.totalMiles)} mi</div>
+                  <span class="km-sub">${fmtKm(w.totalMiles)}</span>
+                </div>
+                <div class="text-right min-w-[78px]">${payDisplay}</div>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}"></i>
+              </div>
+            </button>
+            <div class="week-accordion ${isOpen ? 'open' : ''}">
+              <div>
+                <div class="p-3.5 border-t border-slate-800/80 bg-[#0b1220]">
+                  ${renderChronologicalWeekBody(w, rateForWeek, isPaid)}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-toggle-week]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const wk = Number(btn.dataset.toggleWeek);
+          if (expandedWeeks.has(wk)) expandedWeeks.delete(wk);
+          else expandedWeeks.add(wk);
+          renderWeeks();
+        });
+      });
+      wireEditDeleteButtons(listEl);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ====== TAB 3: STATS & GRAPHICS (YTD vs ALL-TIME + KM + FUN STATS) ======
+    function renderStats() {
+      const summaries = getWeekSummaries();
+      const sortedDates = loads.map(l => l.pickupDate).filter(Boolean).sort();
+      const firstDateStr = sortedDates[0] || CURRENT_WEEK_MON;
+      const firstDateObj = parseISODate(firstDateStr);
+      const firstDateLabel = firstDateObj ? firstDateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : firstDateStr;
+      const firstDispWk = summaries.length ? summaries[0].dispWeek : dispWeek(43);
+      const lastDispWk = summaries.length ? summaries[summaries.length - 1].dispWeek : dispWeek(88);
+
+      // Strict YTD filter: Jan 1, 2026 – Dec 31, 2026
+      const ytdLoads = loads.filter(l => {
+        const d = String(l.pickupDate || '');
+        return d >= '2026-01-01' && d <= '2026-12-31';
+      });
+      const ytdMiles = ytdLoads.reduce((s, l) => s + (Number(l.loadedMiles) || 0) + (Number(l.dhMiles) || 0), 0);
+
+      // All-Time at This Company (all recorded loads)
+      const companyMiles = loads.reduce((s, l) => s + (Number(l.loadedMiles) || 0) + (Number(l.dhMiles) || 0), 0);
+      const activeWeeks = summaries.filter(w => w.totalMiles > 0);
+      const avgMiles = activeWeeks.length ? Math.round(companyMiles / activeWeeks.length) : 0;
+      const totalPaid = summaries.reduce((s, w) => s + w.paid, 0);
+
+      document.getElementById('statsKpiGrid').innerHTML = `
+        <div class="card milestone-card p-5 bg-gradient-to-br from-[#0f2238] to-[#111827] border-sky-500/35">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-bold text-sky-300 uppercase tracking-wide">This Year (2026 YTD)</span>
+            <i data-lucide="calendar" class="w-4 h-4 text-sky-400"></i>
+          </div>
+          <div id="kpiYtdVal" class="text-2xl sm:text-3xl font-extrabold text-sky-400 tracking-tight">${fmtNum(ytdMiles)} mi</div>
+          <span class="km-sub mt-1">${fmtKm(ytdMiles)}</span>
+          <div class="text-[11px] text-slate-400 mt-1.5">Jan 1 – Dec 31, 2026 · ${ytdLoads.length} trips</div>
+        </div>
+
+        <div class="card milestone-card p-5">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Avg / Active Week</span>
+            <i data-lucide="gauge" class="w-4 h-4 text-amber-400"></i>
+          </div>
+          <div id="kpiAvgVal" class="text-2xl sm:text-3xl font-extrabold text-amber-400 tracking-tight">${fmtNum(avgMiles)} mi</div>
+          <span class="km-sub mt-1">${fmtKm(avgMiles)}</span>
+          <div class="text-[11px] text-slate-500 mt-1.5">${activeWeeks.length} active weeks</div>
+        </div>
+
+        <div class="card milestone-card p-5">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Total Paid (Logged)</span>
+            <i data-lucide="dollar-sign" class="w-4 h-4 text-emerald-400"></i>
+          </div>
+          <div id="kpiPaidVal" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 tracking-tight">${fmtMoney(totalPaid, 0)}</div>
+          <span class="text-[11px] text-emerald-300/75 font-semibold block mt-1">Statements recorded</span>
+          <div class="text-[11px] text-slate-500 mt-1.5">All paid weeks logged</div>
+        </div>
+      `;
+
+      // Smooth count-up animation for KPIs
+      animateCountUp(document.getElementById('kpiYtdVal'), ytdMiles, v => fmtNum(v) + ' mi', 650);
+      animateCountUp(document.getElementById('kpiAvgVal'), avgMiles, v => fmtNum(v) + ' mi', 600);
+      animateCountUp(document.getElementById('kpiPaidVal'), Math.round(totalPaid), v => fmtMoney(v, 0), 700);
+
+      // ===== Fun Animated Mileage Stats =====
+      const EARTH_MI = 24901;
+      const earthLapsExact = companyMiles / EARTH_MI;
+      const fullLaps = Math.floor(earthLapsExact);
+      const lapFrac = earthLapsExact - fullLaps;
+      const r = 42;
+      const circ = 2 * Math.PI * r;
+      const targetDashOffset = circ * (1 - lapFrac);
+
+      const MOON_MI = 238855;
+      const moonPct = Math.min(100, (companyMiles / MOON_MI) * 100);
+      const moonLeftMi = Math.max(0, MOON_MI - companyMiles);
+
+      const CROSSING_MI = 2789; // NY <-> LA
+      const activeMonthsMap = new Map();
+      ytdLoads.forEach(l => {
+        const mKey = String(l.pickupDate || '').slice(0, 7);
+        if (/^2026-\d{2}$/.test(mKey)) {
+          activeMonthsMap.set(mKey, (activeMonthsMap.get(mKey) || 0) + (Number(l.loadedMiles) || 0) + (Number(l.dhMiles) || 0));
+        }
+      });
+      const decMiles = activeMonthsMap.get('2026-12') || 0;
+      const avgMonthMiles = activeMonthsMap.size ? Math.round(ytdMiles / activeMonthsMap.size) : 0;
+      const crossings = (companyMiles / CROSSING_MI).toFixed(1);
+
+      document.getElementById('funStatsGrid').innerHTML = `
+        <!-- Earth Laps Animated SVG Ring -->
+        <div class="card milestone-card p-5 bg-gradient-to-br from-[#0d1f35] to-[#111827] border-sky-500/25 flex items-center gap-4">
+          <div class="relative w-24 h-24 shrink-0">
+            <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="${r}" fill="none" stroke="#1e293b" stroke-width="8"/>
+              <circle id="earthRing" cx="50" cy="50" r="${r}" fill="none" stroke="#38bdf8" stroke-width="8" stroke-linecap="round"
+                stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${circ.toFixed(1)}" class="ring-progress"/>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span class="text-lg font-extrabold text-white leading-none">${earthLapsExact.toFixed(1)}×</span>
+              <span class="text-[9px] text-sky-300 font-semibold mt-0.5">LAPS</span>
+            </div>
+          </div>
+          <div class="min-w-0 space-y-1">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-sky-400">Around the Earth</div>
+            <div class="text-sm font-bold text-white">${fullLaps} full lap${fullLaps === 1 ? '' : 's'} + ${Math.round(lapFrac * 100)}%</div>
+            <div class="text-[11px] text-slate-400">1 lap = 24,901 mi</div>
+            <span class="km-sub">40,075 km circumference</span>
+          </div>
+        </div>
+
+        <!-- Road to the Moon Animated Bar -->
+        <div class="card milestone-card p-5 bg-gradient-to-br from-[#171832] to-[#111827] border-indigo-500/25 flex flex-col justify-between gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-indigo-300">Road to the Moon</div>
+              <div class="text-2xl font-extrabold text-white mt-0.5">${moonPct.toFixed(1)}% <span class="text-xs font-semibold text-slate-400">there</span></div>
+            </div>
+            <span class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-300 flex items-center justify-center shrink-0">
+              <i data-lucide="moon" class="w-5 h-5"></i>
+            </span>
+          </div>
+          <div class="space-y-1.5">
+            <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+              <div id="moonBar" class="h-full rounded-full bg-gradient-to-r from-sky-400 via-indigo-400 to-emerald-400 bar-progress" style="width: 0%;"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-slate-400">${fmtNum(moonLeftMi)} mi left</span>
+              <span class="text-cyan-300/75 font-semibold">${fmtKm(moonLeftMi)} left</span>
+            </div>
+          </div>
+          <div class="text-[10px] text-slate-500">Goal: 238,855 mi / 384,400 km</div>
+        </div>
+
+        <!-- Coast-to-Coast Crossings -->
+        <div class="card milestone-card p-5 bg-gradient-to-br from-[#0e2220] to-[#111827] border-emerald-500/25 flex flex-col justify-between gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Coast-to-Coast (NY ↔ LA)</div>
+              <div class="text-3xl font-extrabold text-white mt-0.5">${crossings}×</div>
+            </div>
+            <span class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+              <i data-lucide="compass" class="w-5 h-5"></i>
+            </span>
+          </div>
+          <div class="text-xs text-slate-300 leading-relaxed">
+            That's enough distance to drive across the United States <strong class="text-emerald-400">${crossings} times</strong>.
+          </div>
+          <div class="text-[11px] text-slate-400">2,789 mi <span class="text-cyan-300/75 font-semibold">/ 4,488 km</span> per crossing</div>
+        </div>
+
+        <!-- Piatra Neamț ↔ Rome (Round Trips) -->
+        <div class="card milestone-card p-5 bg-gradient-to-br from-[#1f1628] via-[#111827] to-[#0f1f21] border-rose-500/25 flex flex-col justify-between gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-rose-300">Piatra Neamț 🇷🇴 ↔ Rome 🇮🇹</div>
+              <div id="roItYtdVal" class="text-3xl font-extrabold text-white mt-0.5">${(ytdMiles / 2290).toFixed(1)} <span class="text-sm font-semibold text-rose-300">round trips</span></div>
+            </div>
+            <span class="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-300 flex items-center justify-center shrink-0">
+              <i data-lucide="map-pinned" class="w-5 h-5"></i>
+            </span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800/90">
+              <div class="text-[10px] text-slate-400 uppercase font-semibold">This Month (Dec)</div>
+              <div class="text-base font-extrabold text-sky-400 mt-0.5">${(decMiles / 2290).toFixed(1)}× RT</div>
+              <div class="text-[10px] text-slate-400">${fmtNum(decMiles)} mi <span class="text-cyan-300/75 font-semibold">/ ${fmtKm(decMiles)}</span></div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800/90">
+              <div class="text-[10px] text-slate-400 uppercase font-semibold">Monthly Avg</div>
+              <div class="text-base font-extrabold text-emerald-400 mt-0.5">${(avgMonthMiles / 2290).toFixed(1)}× RT</div>
+              <div class="text-[10px] text-slate-400">${fmtNum(avgMonthMiles)} mi <span class="text-cyan-300/75 font-semibold">/ ${fmtKm(avgMonthMiles)}</span></div>
+            </div>
+          </div>
+          <div class="text-[11px] text-slate-400">
+            One-way: <strong class="text-slate-200">1,145 mi</strong> <span class="text-cyan-300/75 font-semibold">/ 1,842.3 km</span> · Round trip: <strong class="text-slate-200">2,290 mi</strong> <span class="text-cyan-300/75 font-semibold">/ 3,685 km</span>
+          </div>
+        </div>
+      `;
+
+      // Trigger smooth SVG ring & bar animations on next frame
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          const ring = document.getElementById('earthRing');
+          if (ring) ring.style.strokeDashoffset = targetDashOffset.toFixed(1);
+          const roIt = document.getElementById('roItYtdVal');
+          if (roIt) animateCountUp(roIt, Math.round((ytdMiles / 2290) * 10), v => (v / 10).toFixed(1) + ' round trips', 750);
+          const bar = document.getElementById('moonBar');
+          if (bar) bar.style.width = moonPct.toFixed(1) + '%';
+        }, 60);
+      });
+
+      // ===== Records & Milestones =====
+      const biggestWeek = summaries.reduce((best, w) => (w.totalMiles > (best?.totalMiles || 0) ? w : best), summaries[0]);
+      const longestTrip = loads.reduce((best, l) => {
+        const m = (Number(l.loadedMiles) || 0) + (Number(l.dhMiles) || 0);
+        const bm = best ? (Number(best.loadedMiles) || 0) + (Number(best.dhMiles) || 0) : 0;
+        return m > bm ? l : best;
+      }, null);
+      const longestMi = longestTrip ? (Number(longestTrip.loadedMiles) || 0) + (Number(longestTrip.dhMiles) || 0) : 0;
+      const longestRoute = longestTrip ? `${longestTrip.origin || 'Origin'} → ${longestTrip.destination || 'Dest'}` : '—';
+      const wheelHours = Math.round(companyMiles / 55);
+      const wheelDays = (wheelHours / 24).toFixed(1);
+
+      document.getElementById('milestonesGrid').innerHTML = [
+        { label: 'Biggest Week', val: biggestWeek ? `${fmtNum(biggestWeek.totalMiles)} mi` : '—', km: biggestWeek ? fmtKm(biggestWeek.totalMiles) : '', sub: biggestWeek ? `Week ${biggestWeek.dispWeek}` : '', color: 'text-amber-400' },
+        { label: 'Longest Trip', val: `${fmtNum(longestMi)} mi`, km: fmtKm(longestMi), sub: longestRoute, color: 'text-sky-400' },
+        { label: 'Avg / Week', val: `${fmtNum(avgMiles)} mi`, km: fmtKm(avgMiles), sub: `${activeWeeks.length} active weeks`, color: 'text-white' },
+        { label: 'Trips Delivered', val: fmtNum(loads.length), km: 'All real runs', sub: 'Logged in journal', color: 'text-emerald-400' },
+        { label: 'Est. Wheel Time', val: `${fmtNum(wheelHours)} hrs`, km: `≈ ${wheelDays} days`, sub: 'At ~55 mph avg', color: 'text-indigo-300' }
+      ].map(m => `
+        <div class="milestone-card p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1">
+          <div class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">${m.label}</div>
+          <div class="text-base sm:text-lg font-extrabold ${m.color} leading-tight">${m.val}</div>
+          <span class="km-sub">${m.km}</span>
+          <div class="text-[10px] text-slate-500 truncate pt-0.5" title="${esc(m.sub)}">${esc(m.sub)}</div>
+        </div>
+      `).join('');
+
+      // Charts
+      const slice = chartRange === 'all' ? summaries : summaries.slice(-Number(chartRange));
+      const labels = slice.map(w => 'W' + w.dispWeek);
+      const milesData = slice.map(w => w.totalMiles);
+      const activeSlice = slice.filter(w => w.totalMiles > 0);
+      const rangeAvg = activeSlice.length ? Math.round(activeSlice.reduce((s, w) => s + w.totalMiles, 0) / activeSlice.length) : 0;
+      const avgLine = slice.map(() => rangeAvg);
+      const paidData = slice.map(w => w.paid);
+      const estData = slice.map(w => Math.round(w.estPay));
+
+      document.getElementById('chartMilesBadge').textContent = `Avg: ${fmtNum(rangeAvg)} mi (${fmtKm(rangeAvg)})`;
+      const paidOnly = paidData.filter(v => v > 0);
+      const avgPay = paidOnly.length ? Math.round(paidOnly.reduce((a, b) => a + b, 0) / paidOnly.length) : 0;
+      document.getElementById('chartPayBadge').textContent = `Avg Paid: ${fmtMoney(avgPay)}/wk`;
+
+      updateLastBackupLabel();
+      renderCharts(labels, milesData, avgLine, paidData, estData, slice);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderCharts(labels, milesData, avgLine, paidData, estData, slice) {
+      if (typeof Chart === 'undefined') return;
+      Chart.defaults.color = '#94a3b8';
+      Chart.defaults.font.family = 'Inter, sans-serif';
+
+      if (payChartInstance) payChartInstance.destroy();
+      payChartInstance = new Chart(document.getElementById('payChart'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Paid ($)', data: paidData, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.16)', borderWidth: 2.5, tension: 0.32, fill: true, pointRadius: slice.length > 25 ? 0 : 4, pointHoverRadius: 6 },
+            { label: 'Est. Earnings ($)', data: estData, borderColor: '#f59e0b', borderWidth: 2, borderDash: [5, 4], tension: 0.32, fill: false, pointRadius: slice.length > 25 ? 0 : 2.5, pointHoverRadius: 5 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: true, position: 'bottom', labels: { boxWidth: 10, padding: 14, font: { size: 11 } } },
+            tooltip: { backgroundColor: '#0f172a', borderColor: '#334155', borderWidth: 1, padding: 10, callbacks: { label: c => `${c.dataset.label}: ${fmtMoney(c.parsed.y)}` } }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 10 }, maxRotation: 0, autoSkip: true } },
+            y: { beginAtZero: true, grid: { color: 'rgba(148,163,184,0.1)' }, ticks: { font: { size: 10 }, callback: v => '$' + v.toLocaleString() } }
+          }
+        }
+      });
+
+      if (milesChartInstance) milesChartInstance.destroy();
+      milesChartInstance = new Chart(document.getElementById('milesChart'), {
+        data: {
+          labels,
+          datasets: [
+            { type: 'bar', label: 'Logged Miles', data: milesData, backgroundColor: slice.map(w => w.stmt ? 'rgba(56,189,248,0.82)' : 'rgba(56,189,248,0.48)'), hoverBackgroundColor: '#38bdf8', borderRadius: 6, maxBarThickness: 30 },
+            { type: 'line', label: 'Range Avg', data: avgLine, borderColor: '#f59e0b', borderWidth: 2, borderDash: [5, 5], pointRadius: 0, fill: false }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: true, position: 'bottom', labels: { boxWidth: 10, padding: 14, font: { size: 11 } } },
+            tooltip: {
+              backgroundColor: '#0f172a', borderColor: '#334155', borderWidth: 1, padding: 10,
+              callbacks: { afterBody: (items) => { const w = slice[items[0].dataIndex]; return [`Km: ${fmtKm(w.totalMiles)}`, `Trips: ${w.loadCount}`]; } }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 10 }, maxRotation: 0, autoSkip: true } },
+            y: { beginAtZero: true, grid: { color: 'rgba(148,163,184,0.1)' }, ticks: { font: { size: 10 }, callback: v => v.toLocaleString() } }
+          }
+        }
+      });
+    }
+
+    // ====== CITY AUTOCOMPLETE (OFFLINE LIST + LIVE NOMINATIM) ======
+    const US_STATES_MAP = {
+      'alabama':'AL','alaska':'AK','arizona':'AZ','arkansas':'AR','california':'CA','colorado':'CO',
+      'connecticut':'CT','delaware':'DE','florida':'FL','georgia':'GA','hawaii':'HI','idaho':'ID',
+      'illinois':'IL','indiana':'IN','iowa':'IA','kansas':'KS','kentucky':'KY','louisiana':'LA',
+      'maine':'ME','maryland':'MD','massachusetts':'MA','michigan':'MI','minnesota':'MN','mississippi':'MS',
+      'missouri':'MO','montana':'MT','nebraska':'NE','nevada':'NV','new hampshire':'NH','new jersey':'NJ',
+      'new mexico':'NM','new york':'NY','north carolina':'NC','north dakota':'ND','ohio':'OH','oklahoma':'OK',
+      'oregon':'OR','pennsylvania':'PA','rhode island':'RI','south carolina':'SC','south dakota':'SD',
+      'tennessee':'TN','texas':'TX','utah':'UT','vermont':'VT','virginia':'VA','washington':'WA',
+      'west virginia':'WV','wisconsin':'WI','wyoming':'WY','district of columbia':'DC'
+    };
+        const US_CITIES = [
+      'Chicago, IL','Indianapolis, IN','Detroit, MI','Milwaukee, WI','Minneapolis, MN','St. Paul, MN','Kansas City, MO','St. Louis, MO',
+      'Des Moines, IA','Omaha, NE','Fargo, ND','Sioux Falls, SD','Wichita, KS','Columbus, OH','Cleveland, OH','Cincinnati, OH','Toledo, OH',
+      'Louisville, KY','Lexington, KY','Nashville, TN','Memphis, TN','Knoxville, TN','Atlanta, GA','Savannah, GA','Birmingham, AL','Mobile, AL',
+      'Jackson, MS','New Orleans, LA','Baton Rouge, LA','Shreveport, LA','Little Rock, AR','Oklahoma City, OK','Tulsa, OK',
+      'Dallas, TX','Fort Worth, TX','Houston, TX','San Antonio, TX','Austin, TX','El Paso, TX','Laredo, TX',
+      'Jacksonville, FL','Miami, FL','Orlando, FL','Tampa, FL','Charlotte, NC','Raleigh, NC','Greensboro, NC','Charleston, SC','Columbia, SC','Greenville, SC',
+      'Richmond, VA','Norfolk, VA','Roanoke, VA','Baltimore, MD','Washington, DC','Philadelphia, PA','Pittsburgh, PA','Harrisburg, PA','Allentown, PA',
+      'Newark, NJ','Jersey City, NJ','New York, NY','Buffalo, NY','Albany, NY','Syracuse, NY','Rochester, NY',
+      'Boston, MA','Hartford, CT','Providence, RI','Portland, ME','Denver, CO','Colorado Springs, CO','Cheyenne, WY',
+      'Salt Lake City, UT','Boise, ID','Phoenix, AZ','Albuquerque, NM','Las Vegas, NV','Reno, NV',
+      'Los Angeles, CA','San Diego, CA','Ontario, CA','Fresno, CA','Sacramento, CA','San Jose, CA','Oakland, CA',
+      'Portland, OR','Seattle, WA','Tacoma, WA','Spokane, WA','Billings, MT'
+    ];
+
+    function formatNominatimCity(item) {
+      const addr = item.address || {};
+      const city = addr.city || addr.town || addr.village || addr.hamlet || item.name || '';
+      const st = US_STATES_MAP[(addr.state || '').toLowerCase()] || (addr.state ? addr.state.slice(0, 2).toUpperCase() : '');
+      return (city && st) ? `${city}, ${st}` : '';
+    }
+
+    function renderDropdown(dropEl, items, onPick) {
+      if (!items.length) { dropEl.classList.add('hidden'); dropEl.innerHTML = ''; return; }
+      dropEl.innerHTML = items.map(item => `
+        <div class="ac-item" data-ac-val="${esc(item.label)}">
+          <span>${esc(item.label)}</span>
+          <span class="text-[10px] ${item.live ? 'text-sky-400' : 'text-slate-500'}">${item.live ? 'Live' : 'US'}</span>
+        </div>
+      `).join('');
+      dropEl.classList.remove('hidden');
+      dropEl.querySelectorAll('[data-ac-val]').forEach(row => {
+        row.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          onPick(row.dataset.acVal);
+          dropEl.classList.add('hidden');
+        });
+      });
+    }
+
+    function attachAutocomplete(inputEl, dropEl, key, onPick) {
+      inputEl.addEventListener('input', () => {
+        const q = inputEl.value.trim();
+        if (q.length < 2) { dropEl.classList.add('hidden'); return; }
+        const ql = q.toLowerCase();
+        const localMatches = US_CITIES.filter(c => c.toLowerCase().includes(ql)).slice(0, 6).map(c => ({ label: c, live: false }));
+        renderDropdown(dropEl, localMatches, onPick);
+        clearTimeout(acTimers[key]);
+        acTimers[key] = setTimeout(async () => {
+          try {
+            const url = 'https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=us&q=' + encodeURIComponent(q);
+            const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+            if (!res.ok) return;
+            const data = await res.json();
+            const seen = new Set(localMatches.map(m => m.label.toLowerCase()));
+            const merged = [...localMatches];
+            for (const row of (data || [])) {
+              const label = formatNominatimCity(row);
+              if (label && !seen.has(label.toLowerCase())) { seen.add(label.toLowerCase()); merged.push({ label, live: true }); }
+            }
+            if (document.activeElement === inputEl) renderDropdown(dropEl, merged.slice(0, 7), onPick);
+          } catch (e) {}
+        }, 320);
+      });
+      inputEl.addEventListener('blur', () => setTimeout(() => dropEl.classList.add('hidden'), 150));
+    }
+
+    // ====== OSRM DRIVING DISTANCE + AUTO DEADHEAD INSERT ======
+    function getExtraStopsCount() { return Math.max(0, formPickups.length - 1) + Math.max(0, formDeliveries.length - 1); }
+    function getOrderedStops() { return [...formPickups, ...formDeliveries].map(x => x.trim()).filter(Boolean); }
+
+    function setDistStatus(msg, state = 'idle') {
+      const dot = document.getElementById('distStatusDot');
+      const txt = document.getElementById('distStatusText');
+      if (txt) txt.textContent = msg;
+      const colors = { idle: 'bg-slate-500', loading: 'bg-sky-400 animate-pulse', ok: 'bg-emerald-400', warn: 'bg-amber-400' };
+      if (dot) dot.className = 'w-2 h-2 rounded-full shrink-0 ' + (colors[state] || colors.idle);
+      const loader = document.getElementById('distRoadLoader');
+      if (loader) loader.classList.toggle('hidden', state !== 'loading');
+    }
+
+    function updateGoogleMapsLink() {
+      const btn = document.getElementById('gmapsVerifyBtn');
+      if (!btn) return;
+      const stops = getOrderedStops();
+      btn.href = stops.length >= 2
+        ? 'https://www.google.com/maps/dir/' + stops.map(encodeURIComponent).join('/')
+        : (stops.length === 1 ? 'https://www.google.com/maps/search/' + encodeURIComponent(stops[0]) : 'https://www.google.com/maps');
+    }
+
+    async function geocodeStop(query) {
+      const key = query.trim().toLowerCase();
+      if (geocodeCache.has(key)) return geocodeCache.get(key);
+      const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us,ca&q=' + encodeURIComponent(query);
+      const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+      if (!res.ok) throw new Error('Geocoding failed');
+      const data = await res.json();
+      if (!data || !data.length) throw new Error('City not found: ' + query);
+      const coords = { lat: Number(data[0].lat), lon: Number(data[0].lon) };
+      geocodeCache.set(key, coords);
+      return coords;
+    }
+
+    async function fetchDrivingMiles(stopList) {
+      const coords = [];
+      for (const st of stopList) coords.push(await geocodeStop(st));
+      const coordStr = coords.map(c => `${c.lon},${c.lat}`).join(';');
+      const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=false`);
+      if (!res.ok) throw new Error('Routing API error');
+      const data = await res.json();
+      if (!data.routes || !data.routes.length) throw new Error('No route found');
+      return Math.round(data.routes[0].distance / 1609.344);
+    }
+
+    async function calculateRouteMiles(manualClick = false) {
+      const stops = getOrderedStops();
+      if (stops.length < 2) {
+        if (manualClick) setDistStatus('Enter at least 1 pickup and 1 delivery city/state.', 'warn');
+        return;
+      }
+      setDistStatus(`Calculating ${stops.length}-stop driving distance...`, 'loading');
+      try {
+        const miles = await fetchDrivingMiles(stops);
+        document.getElementById('fLoadedMiles').value = miles;
+        updateLivePreview();
+        setDistStatus(`Auto-calculated: ${fmtNum(miles)} mi via OSRM (${stops.length} stops) — editable.`, 'ok');
+        if (manualClick) showToast(`Calculated ${fmtNum(miles)} mi`);
+      } catch (err) {
+        setDistStatus('Auto-distance unavailable offline/blocked — enter miles manually or verify in Google Maps.', 'warn');
+        if (manualClick) showToast('Could not reach routing API; enter manually', 'info');
+      }
+    }
+
+    function updateAutoDeadhead() {
+      const box = document.getElementById('autoDhBox');
+      const lbl = document.getElementById('autoDhLabel');
+      const badge = document.getElementById('autoDhMilesBadge');
+      const link = document.getElementById('autoDhMapsLink');
+      const firstPickup = (formPickups[0] || '').trim();
+
+      if (!autoPrevDelivery || !firstPickup || normCity(autoPrevDelivery) === normCity(firstPickup)) {
+        autoDhFrom = '';
+        autoDhTo = '';
+        box.classList.add('hidden');
+        return;
+      }
+
+      autoDhFrom = autoPrevDelivery;
+      autoDhTo = firstPickup;
+      lbl.textContent = `${autoDhFrom} → ${autoDhTo}`;
+      link.href = 'https://www.google.com/maps/dir/' + encodeURIComponent(autoDhFrom) + '/' + encodeURIComponent(autoDhTo);
+      const curDh = Number(document.getElementById('fDhMiles').value) || 0;
+      badge.textContent = curDh > 0 ? `${fmtNum(curDh)} mi` : 'Calculating...';
+      box.classList.remove('hidden');
+
+      clearTimeout(autoDhTimer);
+      autoDhTimer = setTimeout(async () => {
+        try {
+          const miles = await fetchDrivingMiles([autoDhFrom, autoDhTo]);
+          document.getElementById('fDhMiles').value = miles;
+          badge.textContent = `${fmtNum(miles)} mi (OSRM)`;
+          updateLivePreview();
+        } catch (e) {
+          badge.textContent = 'Enter DH manually';
+        }
+      }, 650);
+    }
+
+    function scheduleAutoDistance() {
+      clearTimeout(autoDistTimer);
+      const stops = getOrderedStops();
+      if (stops.length < 2) return;
+      autoDistTimer = setTimeout(() => calculateRouteMiles(false), 700);
+    }
+
+    function renderStopInputs() {
+      const pCont = document.getElementById('pickupsContainer');
+      const dCont = document.getElementById('deliveriesContainer');
+      pCont.innerHTML = formPickups.map((val, idx) => `
+        <div class="relative flex items-center gap-2">
+          <span class="text-[10px] font-bold px-2 py-2 rounded-lg bg-sky-500/15 text-sky-400 shrink-0 w-9 text-center">P${idx + 1}</span>
+          <div class="relative flex-1 min-w-0">
+            <input type="text" autocomplete="off" data-pickup-idx="${idx}" value="${esc(val)}" placeholder="${idx === 0 ? 'Milwaukee, WI' : 'Extra pickup city, ST'}" class="input-field py-2 text-xs" ${idx === 0 ? 'required' : ''}>
+            <div data-pickup-drop="${idx}" class="ac-dropdown hidden"></div>
+          </div>
+          ${idx > 0 ? `<button type="button" data-remove-pickup="${idx}" class="p-2 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition shrink-0"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : ''}
+        </div>
+      `).join('');
+
+      dCont.innerHTML = formDeliveries.map((val, idx) => `
+        <div class="relative flex items-center gap-2">
+          <span class="text-[10px] font-bold px-2 py-2 rounded-lg bg-emerald-500/15 text-emerald-400 shrink-0 w-9 text-center">D${idx + 1}</span>
+          <div class="relative flex-1 min-w-0">
+            <input type="text" autocomplete="off" data-delivery-idx="${idx}" value="${esc(val)}" placeholder="${idx === 0 ? 'Buffalo, NY' : 'Extra delivery city, ST'}" class="input-field py-2 text-xs">
+            <div data-delivery-drop="${idx}" class="ac-dropdown hidden"></div>
+          </div>
+          ${idx > 0 ? `<button type="button" data-remove-delivery="${idx}" class="p-2 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition shrink-0"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : ''}
+        </div>
+      `).join('');
+
+      pCont.querySelectorAll('[data-pickup-idx]').forEach(inp => {
+        const idx = Number(inp.dataset.pickupIdx);
+        const drop = pCont.querySelector(`[data-pickup-drop="${idx}"]`);
+        inp.addEventListener('input', (e) => {
+          formPickups[idx] = e.target.value;
+          updateLivePreview();
+          updateGoogleMapsLink();
+          if (idx === 0) updateAutoDeadhead();
+          scheduleAutoDistance();
+        });
+        attachAutocomplete(inp, drop, `p_${idx}`, (picked) => {
+          formPickups[idx] = picked;
+          inp.value = picked;
+          updateLivePreview();
+          updateGoogleMapsLink();
+          if (idx === 0) updateAutoDeadhead();
+          calculateRouteMiles(false);
+        });
+      });
+
+      dCont.querySelectorAll('[data-delivery-idx]').forEach(inp => {
+        const idx = Number(inp.dataset.deliveryIdx);
+        const drop = dCont.querySelector(`[data-delivery-drop="${idx}"]`);
+        inp.addEventListener('input', (e) => {
+          formDeliveries[idx] = e.target.value;
+          updateLivePreview();
+          updateGoogleMapsLink();
+          scheduleAutoDistance();
+        });
+        attachAutocomplete(inp, drop, `d_${idx}`, (picked) => {
+          formDeliveries[idx] = picked;
+          inp.value = picked;
+          updateLivePreview();
+          updateGoogleMapsLink();
+          calculateRouteMiles(false);
+        });
+      });
+
+      pCont.querySelectorAll('[data-remove-pickup]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          formPickups.splice(Number(btn.dataset.removePickup), 1);
+          renderStopInputs();
+          updateLivePreview();
+          updateGoogleMapsLink();
+          scheduleAutoDistance();
+        });
+      });
+      dCont.querySelectorAll('[data-remove-delivery]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          formDeliveries.splice(Number(btn.dataset.removeDelivery), 1);
+          renderStopInputs();
+          updateLivePreview();
+          updateGoogleMapsLink();
+          scheduleAutoDistance();
+        });
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updateLivePreview() {
+      const lm = Number(document.getElementById('fLoadedMiles').value) || 0;
+      const dh = Number(document.getElementById('fDhMiles').value) || 0;
+      const rVal = Number(document.getElementById('fRate').value);
+      const effectiveRate = isNaN(rVal) ? driverRate : rVal;
+      const extraStops = getExtraStopsCount();
+      const det = Number(document.getElementById('fDetention').value) || 0;
+      const totalMi = lm + dh;
+      const linehaul = totalMi * effectiveRate;
+      const stopPay = extraStops * 45;
+      const total = linehaul + stopPay + det;
+
+      document.getElementById('previewMiles').textContent = `${fmtNum(totalMi)} mi`;
+      document.getElementById('previewLinehaul').textContent = fmtMoney(linehaul, 2);
+      document.getElementById('previewStopsLabel').textContent = `Extra Stops (${extraStops} × $45)`;
+      document.getElementById('previewStops').textContent = fmtMoney(stopPay, 2);
+      document.getElementById('previewDetention').textContent = fmtMoney(det, 2);
+      document.getElementById('previewTotal').textContent = fmtMoney(total, 2);
+
+      const badge = document.getElementById('previewStopBadge');
+      badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full ' + (extraStops > 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-300');
+      badge.textContent = extraStops > 0 ? `+${extraStops} Extra (+$${stopPay})` : 'Normal ($0 extra)';
+
+      document.getElementById('previewFormula').textContent =
+        `Linehaul (${fmtNum(totalMi)} × $${effectiveRate.toFixed(2)}) + Extra Stops (${extraStops} × $45) + Detention (${fmtMoney(det, 0)}) = ${fmtMoney(total, 2)}`;
+
+      const stops = getOrderedStops();
+      document.getElementById('previewRoute').textContent = stops.length ? stops.join(' → ') : '—';
+
+      const dispW = Number(document.getElementById('fWeek').value) || dispWeek(CURRENT_WEEK_NUM);
+      const rawW = rawFromDisp(dispW);
+      const editId = document.getElementById('editLoadId').value;
+      const existingWkPay = loads
+        .filter(l => l.week === rawW && l.id !== editId)
+        .reduce((s, l) => s + ((Number(l.loadedMiles) || 0) + (Number(l.dhMiles) || 0)) * effectiveRate + (Number(l.extraStops) || 0) * 45 + (Number(l.detention) || 0), 0);
+      document.getElementById('previewWeekEst').textContent = `Week ${dispW} Est. Weekly Total: ${fmtMoney(existingWkPay + total, 2)}`;
+
+      const dhBadge = document.getElementById('autoDhMilesBadge');
+      if (dhBadge && autoDhFrom && autoDhTo && dh > 0) dhBadge.textContent = `${fmtNum(dh)} mi`;
+      updateGoogleMapsLink();
+    }
+
+    function openNewTripForm(rawWeekNum = CURRENT_WEEK_NUM) {
+      document.getElementById('editLoadId').value = '';
+      document.getElementById('formTitle').textContent = `Add Trip · Week ${dispWeek(rawWeekNum)}`;
+      document.getElementById('submitLoadBtn').innerHTML = '<i data-lucide="save" class="w-4 h-4"></i> Save Trip';
+      document.getElementById('fWeek').value = dispWeek(rawWeekNum);
+      document.getElementById('fUnit').value = '';
+      document.getElementById('fRate').value = driverRate.toFixed(2);
+      const todayIso = CURRENT_WEEK_MON;
+      document.getElementById('fPickupDate').value = todayIso;
+      document.getElementById('fDeliveryDate').value = '';
+      formPickups = [''];
+      formDeliveries = [''];
+      document.getElementById('fLoadedMiles').value = '0';
+      document.getElementById('fDhMiles').value = '0';
+      document.getElementById('fDetention').value = '0';
+      document.getElementById('fNotes').value = '';
+
+      autoPrevDelivery = getPreviousTripLastDelivery(rawWeekNum, todayIso, '');
+      autoDhFrom = '';
+      autoDhTo = '';
+      document.getElementById('autoDhBox').classList.add('hidden');
+      renderStopInputs();
+      setDistStatus(autoPrevDelivery ? `Last delivery was ${autoPrevDelivery} — DH auto-inserts if pickup differs.` : 'Type city/state stops for autocomplete & auto miles.', 'idle');
+      switchTab('log');
+      updateLivePreview();
+    }
+
+    function startEditLoad(id) {
+      const l = loads.find(x => x.id === id);
+      if (!l) return;
+      document.getElementById('editLoadId').value = l.id;
+      document.getElementById('formTitle').textContent = `Edit Trip · Week ${dispWeek(l.week)}`;
+      document.getElementById('submitLoadBtn').innerHTML = '<i data-lucide="check" class="w-4 h-4"></i> Save Changes';
+      document.getElementById('fWeek').value = dispWeek(l.week);
+      document.getElementById('fUnit').value = l.unit || '';
+      document.getElementById('fRate').value = Number(l.rate ?? driverRate).toFixed(2);
+      document.getElementById('fPickupDate').value = l.pickupDate || '';
+      document.getElementById('fDeliveryDate').value = l.deliveryDate || '';
+      formPickups = (Array.isArray(l.pickups) && l.pickups.length) ? [...l.pickups] : [l.origin || ''];
+      if (Array.isArray(l.deliveries) && l.deliveries.length) {
+        formDeliveries = [...l.deliveries];
+      } else {
+        formDeliveries = [l.destination || ''];
+        for (let i = 0; i < (Number(l.extraStops) || 0); i++) formDeliveries.push('');
+      }
+      autoPrevDelivery = l.dhFrom || getPreviousTripLastDelivery(l.week, l.pickupDate, l.id);
+      autoDhFrom = l.dhFrom || '';
+      autoDhTo = l.dhTo || '';
+      document.getElementById('fLoadedMiles').value = l.loadedMiles || 0;
+      document.getElementById('fDhMiles').value = l.dhMiles || 0;
+      document.getElementById('fDetention').value = l.detention || 0;
+      document.getElementById('fNotes').value = l.notes || '';
+      renderStopInputs();
+      if (autoDhFrom && autoDhTo) {
+        document.getElementById('autoDhLabel').textContent = `${autoDhFrom} → ${autoDhTo}`;
+        document.getElementById('autoDhMilesBadge').textContent = `${fmtNum(l.dhMiles)} mi`;
+        document.getElementById('autoDhMapsLink').href = 'https://www.google.com/maps/dir/' + encodeURIComponent(autoDhFrom) + '/' + encodeURIComponent(autoDhTo);
+        document.getElementById('autoDhBox').classList.remove('hidden');
+      } else {
+        document.getElementById('autoDhBox').classList.add('hidden');
+      }
+      setDistStatus('Editing existing trip — click Calc Miles to recalculate or keep manual miles.', 'idle');
+      switchTab('log');
+      updateLivePreview();
+    }
+
+    function deleteLoad(id) {
+      const l = loads.find(x => x.id === id);
+      if (!l) return;
+      askConfirm('Delete Trip?', `Remove "${l.origin || 'Trip'} → ${l.destination || ''}" (Week ${dispWeek(l.week)})?`, () => {
+        loads = loads.filter(x => x.id !== id);
+        saveState();
+        renderCurrent();
+        renderWeeks();
+        if (currentTab === 'stats') renderStats();
+        showToast('Trip deleted', 'info');
+      });
+    }
+
+    // ====== EXPORT ======
+    function downloadBlob(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    }
+    function recordBackupTimestamp() {
+      const ts = new Date().toISOString();
+      try { localStorage.setItem(STORAGE_LAST_BACKUP_KEY, ts); } catch (e) {}
+      updateLastBackupLabel();
+    }
+    function updateLastBackupLabel() {
+      const el = document.getElementById('lastBackupLabel');
+      if (!el) return;
+      let ts = null;
+      try { ts = localStorage.getItem(STORAGE_LAST_BACKUP_KEY); } catch (e) {}
+      if (!ts) { el.textContent = 'Last backed up: Never'; return; }
+      const d = new Date(ts);
+      if (isNaN(d.getTime())) { el.textContent = 'Last backed up: Never'; return; }
+      el.textContent = 'Last backed up: ' + d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+      el.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+    }
+    function getBackupJsonString() {
+      return JSON.stringify({ app: 'Truckers Journal', version: 2, loads, weeksMeta, driverRate, weekOffset, exportedAt: new Date().toISOString() }, null, 2);
+    }
+    function exportCSV() {
+      const headers = ['id','week','dispWeek','periodStart','pickupDate','dhFrom','dhTo','dhMiles','origin','deliveryDate','destination','loadedMiles','extraStops','detention','rate','unit','notes'];
+      const rows = loads.map(l => headers.map(h => {
+        const val = String(h === 'dispWeek' ? dispWeek(l.week) : (l[h] ?? '')).replace(/"/g, '""');
+        return /[",\n]/.test(val) ? `"${val}"` : val;
+      }).join(','));
+      downloadBlob([headers.join(','), ...rows].join('\n'), 'truckers-journal-backup.csv', 'text/csv;charset=utf-8;');
+      recordBackupTimestamp();
+      showToast('CSV backup downloaded');
+    }
+    function exportJSON() {
+      downloadBlob(getBackupJsonString(), 'truckers-journal-backup.json', 'application/json');
+      recordBackupTimestamp();
+      showToast('JSON backup downloaded');
+    }
+    async function shareBackupToDrive() {
+      const content = getBackupJsonString();
+      try {
+        const file = new File([content], 'truckers-journal-backup.json', { type: 'application/json' });
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: 'Truckers Journal Backup',
+            text: 'Save this backup to Google Drive or another safe folder.'
+          });
+          recordBackupTimestamp();
+          showToast('Backup shared successfully');
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+      downloadBlob(content, 'truckers-journal-backup.json', 'application/json');
+      recordBackupTimestamp();
+      showToast('Share sheet unavailable — downloaded JSON backup', 'info');
+    }
+    function handleImportFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          if (!parsed || !Array.isArray(parsed.loads)) {
+            throw new Error('Missing loads array');
+          }
+          loads = parsed.loads;
+          if (Array.isArray(parsed.weeksMeta)) weeksMeta = parsed.weeksMeta;
+          if (typeof parsed.driverRate === 'number' && parsed.driverRate > 0) driverRate = parsed.driverRate;
+          if (typeof parsed.weekOffset === 'number' && !isNaN(parsed.weekOffset)) weekOffset = Math.round(parsed.weekOffset);
+          saveState();
+          updateRateLabels();
+          renderCurrent();
+          renderWeeks();
+          renderStats();
+          showToast(`Restored ${loads.length} trips from backup`);
+        } catch (err) {
+          showToast('Invalid backup JSON file — please choose a Truckers Journal backup', 'error');
+        }
+      };
+      reader.onerror = () => showToast('Could not read file', 'error');
+      reader.readAsText(file);
+    }
+
+    // ====== INIT ======
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateRateLabels();
+
+      // 3-Tab Navigation
+      document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+      document.getElementById('headerAddBtn').addEventListener('click', () => openNewTripForm(CURRENT_WEEK_NUM));
+      document.getElementById('backFromLogBtn').addEventListener('click', () => switchTab(lastMainTab));
+      document.getElementById('cancelEditBtn').addEventListener('click', () => switchTab(lastMainTab));
+
+      // Rate Modal
+      document.getElementById('headerRateBtn').addEventListener('click', openRateModal);
+      document.getElementById('rateModalCloseBtn').addEventListener('click', closeRateModal);
+      document.getElementById('rateCancelBtn').addEventListener('click', closeRateModal);
+      document.getElementById('rateSaveBtn').addEventListener('click', () => applyNewRate(document.getElementById('customRateInput').value));
+      document.querySelectorAll('.preset-rate-btn').forEach(btn => btn.addEventListener('click', () => applyNewRate(btn.dataset.presetRate)));
+
+      // Week Number Modal
+      document.getElementById('weekModalCloseBtn').addEventListener('click', closeWeekModal);
+      document.getElementById('weekModalCancelBtn').addEventListener('click', closeWeekModal);
+      document.getElementById('weekModalSaveBtn').addEventListener('click', () => applyNewWeekNum(document.getElementById('customWeekNumInput').value));
+      document.querySelectorAll('.preset-wk-btn').forEach(btn => btn.addEventListener('click', () => applyNewWeekNum(btn.dataset.presetWk)));
+
+      // Confirm Modal
+      document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+      document.getElementById('confirmOkBtn').addEventListener('click', () => { const cb = confirmCallback; closeConfirm(); if (cb) cb(); });
+
+      // Multi-stop + Auto-distance
+      document.getElementById('addPickupBtn').addEventListener('click', () => {
+        formPickups.push(''); renderStopInputs(); updateLivePreview();
+        const inputs = document.querySelectorAll('[data-pickup-idx]'); if (inputs.length) inputs[inputs.length - 1].focus();
+      });
+      document.getElementById('addDeliveryBtn').addEventListener('click', () => {
+        formDeliveries.push(''); renderStopInputs(); updateLivePreview();
+        const inputs = document.querySelectorAll('[data-delivery-idx]'); if (inputs.length) inputs[inputs.length - 1].focus();
+      });
+      document.getElementById('calcMilesBtn').addEventListener('click', () => calculateRouteMiles(true));
+      ['fWeek','fLoadedMiles','fDhMiles','fRate','fDetention'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateLivePreview);
+      });
+      document.getElementById('fPickupDate').addEventListener('change', (e) => {
+        if (!document.getElementById('editLoadId').value && e.target.value) {
+          const rw = getRawWeekForDate(e.target.value);
+          document.getElementById('fWeek').value = dispWeek(rw);
+          autoPrevDelivery = getPreviousTripLastDelivery(rw, e.target.value, '');
+          updateAutoDeadhead();
+          updateLivePreview();
+        }
+      });
+
+      document.getElementById('loadForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('editLoadId').value;
+        const dispW = Number(document.getElementById('fWeek').value) || dispWeek(CURRENT_WEEK_NUM);
+        const rawW = rawFromDisp(dispW);
+        const rate = Number(document.getElementById('fRate').value) || driverRate;
+        const cleanPickups = formPickups.map(x => x.trim()).filter(Boolean);
+        const cleanDeliveries = formDeliveries.map(x => x.trim()).filter(Boolean);
+        const extraStops = Math.max(0, cleanPickups.length - 1) + Math.max(0, cleanDeliveries.length - 1);
+        const puDate = document.getElementById('fPickupDate').value;
+
+        const entry = {
+          id: editId || ('L' + Date.now().toString(36).toUpperCase()),
+          week: rawW,
+          periodStart: puDate,
+          loadNo: null,
+          stopType: extraStops > 0 ? `${cleanPickups.length}P/${cleanDeliveries.length}D` : 'P1',
+          pickupDate: puDate,
+          origin: cleanPickups[0] || '',
+          dhFrom: (autoDhFrom && autoDhTo && normCity(autoDhFrom) !== normCity(autoDhTo)) ? autoDhFrom : '',
+          dhTo: (autoDhFrom && autoDhTo && normCity(autoDhFrom) !== normCity(autoDhTo)) ? autoDhTo : '',
+          dhMiles: Number(document.getElementById('fDhMiles').value) || 0,
+          destType: 'D1',
+          deliveryDate: document.getElementById('fDeliveryDate').value,
+          destination: cleanDeliveries[cleanDeliveries.length - 1] || '',
+          pickups: cleanPickups,
+          deliveries: cleanDeliveries,
+          loadedMiles: Number(document.getElementById('fLoadedMiles').value) || 0,
+          extraStops,
+          detention: Number(document.getElementById('fDetention').value) || 0,
+          rate,
+          unit: document.getElementById('fUnit').value.trim() || '',
+          notes: document.getElementById('fNotes').value.trim()
+        };
+
+        if (editId) {
+          const idx = loads.findIndex(x => x.id === editId);
+          if (idx >= 0) loads[idx] = entry;
+          showToast(`Updated trip in Week ${dispW}`);
+        } else {
+          loads.push(entry);
+          if (!weeksMeta.some(m => m.week === rawW)) {
+            weeksMeta.push({ week: rawW, startDate: puDate, rate, paid: 0, colJ: null, tags: [] });
+          }
+          showToast(`Added trip to Week ${dispW}`);
+        }
+
+        saveState();
+        if (rawW === CURRENT_WEEK_NUM) { currentWeekExpanded = true; switchTab('current'); }
+        else { expandedWeeks.add(rawW); switchTab('weeks'); }
+      });
+
+      // Weeks search & filters
+      document.getElementById('searchInput').addEventListener('input', (e) => { searchTerm = e.target.value; renderWeeks(); });
+      document.querySelectorAll('.filter-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          currentFilter = pill.dataset.filter;
+          document.querySelectorAll('.filter-pill').forEach(p => {
+            const active = p.dataset.filter === currentFilter;
+            p.className = 'filter-pill px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 transition border ' + (active ? 'bg-sky-500/20 text-sky-400 border-sky-500/35' : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white');
+          });
+          renderWeeks();
+        });
+      });
+      document.getElementById('expandAllBtn').addEventListener('click', () => {
+        const recent3 = getWeekSummaries().filter(w => w.week !== CURRENT_WEEK_NUM).slice(-3);
+        const allOpen = recent3.every(w => expandedWeeks.has(w.week));
+        if (allOpen) { recent3.forEach(w => expandedWeeks.delete(w.week)); document.getElementById('expandAllBtn').textContent = 'Expand Recent 3'; }
+        else { recent3.forEach(w => expandedWeeks.add(w.week)); document.getElementById('expandAllBtn').textContent = 'Collapse Recent 3'; }
+        renderWeeks();
+      });
+
+      // Stats range selector
+      document.querySelectorAll('.range-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          chartRange = btn.dataset.range;
+          document.querySelectorAll('.range-btn').forEach(b => {
+            const active = b.dataset.range === chartRange;
+            b.className = 'range-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ' + (active ? 'bg-sky-500/20 text-sky-400' : 'text-slate-400 hover:text-white');
+          });
+          renderStats();
+        });
+      });
+
+      // Export & Reset
+      document.getElementById('shareDriveBtn').addEventListener('click', shareBackupToDrive);
+      document.getElementById('importJsonBtn').addEventListener('click', () => document.getElementById('importFileInput').click());
+      document.getElementById('importFileInput').addEventListener('change', (e) => {
+        handleImportFile(e.target.files[0]);
+        e.target.value = '';
+      });
+      document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+      document.getElementById('exportJsonBtn').addEventListener('click', exportJSON);
+      document.getElementById('resetDataBtn').addEventListener('click', () => {
+        askConfirm('Reset to Original Data?', 'Clears browser edits and clears all trips from this browser and resets to a blank log ($0.75/mi, Week 1).', () => {
+          loads = JSON.parse(JSON.stringify(DEFAULT_LOADS));
+          weeksMeta = JSON.parse(JSON.stringify(DEFAULT_WEEKS_META));
+          driverRate = 0.75;
+          weekOffset = -87;
+          saveState();
+          updateRateLabels();
+          renderCurrent();
+          renderWeeks();
+          renderStats();
+          showToast('Cleared log — ready for your first trip', 'info');
+        });
+      });
+
+      renderCurrent();
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
