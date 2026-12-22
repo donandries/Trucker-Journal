@@ -793,7 +793,7 @@
 
       <!-- Subtle Copyright Footer -->
       <footer class="pt-4 pb-6 text-center space-y-0.5">
-        <div class="text-[11px] font-semibold tracking-wide text-slate-400/85">Truckers Journal · v25</div>
+        <div class="text-[11px] font-semibold tracking-wide text-slate-400/85">Truckers Journal · v26</div>
         <div class="text-[10px] text-slate-500/85">© 2026 Don Andries. All rights reserved.</div>
       </footer>
     </section>
@@ -3259,12 +3259,95 @@
       ctx.arcTo(x, y, x + w, y, r);
       ctx.closePath();
     }
-    function renderShareCardCanvas() {
+    let shareLogoImgCache = null;
+    function getShareCardLogoImg() {
+      if (shareLogoImgCache && shareLogoImgCache.complete && shareLogoImgCache.naturalWidth > 0) {
+        return Promise.resolve(shareLogoImgCache);
+      }
+      const headerImg = document.querySelector('img[alt="Truckers Journal Kenworth W900 logo"]');
+      const src = headerImg ? headerImg.getAttribute('src') : '';
+      if (!src) return Promise.resolve(null);
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => { shareLogoImgCache = img; resolve(img); };
+        img.onerror = () => resolve(null);
+        img.src = src;
+        if (img.complete && img.naturalWidth > 0) { shareLogoImgCache = img; resolve(img); }
+      });
+    }
+
+    function drawShareCardCanvas() {
       const canvas = document.getElementById('shareCardCanvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       const W = canvas.width, H = canvas.height;
       const showPay = document.getElementById('shareCardShowPay').checked;
+      const isKm = (typeof showKm === 'boolean') ? showKm : (document.documentElement.getAttribute('data-show-km') !== 'false');
+      const activeTheme = document.documentElement.getAttribute('data-theme') || 'midnight';
+      const activeAccent = document.documentElement.getAttribute('data-accent') || 'cyan';
+      const isDaylight = activeTheme === 'daylight';
+      const isOled = activeTheme === 'oled';
+
+      // Exact v21 Modern geometric sans-serif font stack
+      const FONT = `'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`;
+      const setFont = (weight, size) => {
+        ctx.font = `${weight} ${size}px ${FONT}`;
+        try { if ('fontVariantNumeric' in ctx) ctx.fontVariantNumeric = 'tabular-nums'; } catch (_) {}
+      };
+
+      // Palette honoring active theme + accent
+      const accentMap = {
+        cyan: {
+          primary: isDaylight ? '#0284c7' : '#38bdf8',
+          primarySoft: isDaylight ? 'rgba(2, 132, 199, 0.12)' : 'rgba(14, 165, 233, 0.16)',
+          primaryBorder: isDaylight ? 'rgba(2, 132, 199, 0.35)' : 'rgba(56, 189, 248, 0.42)',
+          primaryText: isDaylight ? '#0369a1' : '#7dd3fc',
+          rule: isDaylight ? 'rgba(2, 132, 199, 0.72)' : 'rgba(56, 189, 248, 0.72)',
+          secondary: isDaylight ? '#0891b2' : '#67e8f9',
+          pay: isDaylight ? '#059669' : '#34d399',
+          payBorder: isDaylight ? 'rgba(5, 150, 105, 0.28)' : 'rgba(16, 185, 129, 0.28)',
+          barStart: '#0ea5e9',
+          barEnd: '#10b981',
+          glow: isDaylight ? 'rgba(14, 165, 233, 0.10)' : 'rgba(14, 165, 233, 0.16)'
+        },
+        amber: {
+          primary: isDaylight ? '#d97706' : '#fbbf24',
+          primarySoft: isDaylight ? 'rgba(217, 119, 6, 0.12)' : 'rgba(245, 158, 11, 0.15)',
+          primaryBorder: isDaylight ? 'rgba(217, 119, 6, 0.38)' : 'rgba(251, 191, 36, 0.42)',
+          primaryText: isDaylight ? '#b45309' : '#fcd34d',
+          rule: isDaylight ? 'rgba(217, 119, 6, 0.78)' : 'rgba(245, 158, 11, 0.78)',
+          secondary: isDaylight ? '#b45309' : '#fcd34d',
+          pay: isDaylight ? '#059669' : '#34d399',
+          payBorder: isDaylight ? 'rgba(5, 150, 105, 0.28)' : 'rgba(16, 185, 129, 0.28)',
+          barStart: '#f59e0b',
+          barEnd: '#fbbf24',
+          glow: isDaylight ? 'rgba(245, 158, 11, 0.08)' : 'rgba(245, 158, 11, 0.14)'
+        },
+        mono: {
+          primary: isDaylight ? '#0f172a' : '#f1f5f9',
+          primarySoft: isDaylight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(203, 213, 225, 0.12)',
+          primaryBorder: isDaylight ? 'rgba(15, 23, 42, 0.28)' : 'rgba(203, 213, 225, 0.38)',
+          primaryText: isDaylight ? '#1e293b' : '#e2e8f0',
+          rule: isDaylight ? 'rgba(15, 23, 42, 0.55)' : 'rgba(203, 213, 225, 0.62)',
+          secondary: isDaylight ? '#475569' : '#cbd5e1',
+          pay: isDaylight ? '#059669' : '#34d399',
+          payBorder: isDaylight ? 'rgba(5, 150, 105, 0.28)' : 'rgba(16, 185, 129, 0.28)',
+          barStart: isDaylight ? '#334155' : '#64748b',
+          barEnd: isDaylight ? '#0f172a' : '#e2e8f0',
+          glow: isDaylight ? 'rgba(15, 23, 42, 0.04)' : 'rgba(203, 213, 225, 0.08)'
+        }
+      };
+      const pal = accentMap[activeAccent] || accentMap.cyan;
+
+      const bgTop = isDaylight ? '#f1f5f9' : (isOled ? '#000000' : '#07111f');
+      const bgBot = isDaylight ? '#e2e8f0' : (isOled ? '#030508' : '#071824');
+      const cardFill = isDaylight ? '#ffffff' : (isOled ? '#0a0e16' : 'rgba(15, 23, 42, 0.88)');
+      const tileFill = isDaylight ? '#f8fafc' : (isOled ? '#05080f' : 'rgba(9, 14, 26, 0.78)');
+      const hairline = isDaylight ? 'rgba(15, 23, 42, 0.12)' : 'rgba(148, 163, 184, 0.18)';
+      const textMain = isDaylight ? '#0f172a' : '#f8fafc';
+      const textMuted = isDaylight ? '#475569' : '#94a3b8';
+      const textDim = isDaylight ? '#64748b' : '#64748b';
+      const trackBg = isDaylight ? '#e2e8f0' : 'rgba(30, 41, 59, 0.95)';
 
       const sums = getWeekSummaries();
       const w = sums.find(x => x.week === activeShareWeekNum) || {
@@ -3275,161 +3358,280 @@
       const goalPct = weeklyGoalMiles > 0 ? Math.round((w.totalMiles / weeklyGoalMiles) * 100) : 0;
       const rangeStr = getMonSunRange(w.startDate || CURRENT_WEEK_MON);
       const payVal = w.paid > 0 ? w.paid : w.loads.reduce((s, l) => s + getTripEstPay(l, w.rate || driverRate), 0);
+      const estDriveHrs = w.totalMiles > 0 ? (w.totalMiles / 65) : 0;
+      const estDriveHrsRounded = Math.round(estDriveHrs);
+      const estPerHr = estDriveHrs > 0 ? (payVal / estDriveHrs) : 0;
+      const loadedMi = Math.round(w.loadedMiles || 0);
+      const emptyMi = Math.round(w.dhMiles || 0);
+      const emptyPct = w.totalMiles > 0 ? Math.round((emptyMi / w.totalMiles) * 100) : 0;
 
-      // Dark glass background gradient
+      // Utilitarian flat background
       const bg = ctx.createLinearGradient(0, 0, W, H);
-      bg.addColorStop(0, '#07111f');
-      bg.addColorStop(0.55, '#0b1526');
-      bg.addColorStop(1, '#071c1b');
+      bg.addColorStop(0, bgTop);
+      bg.addColorStop(1, bgBot);
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
-      // Soft top glow orb
-      const orb = ctx.createRadialGradient(W * 0.5, 160, 40, W * 0.5, 160, 520);
-      orb.addColorStop(0, 'rgba(14, 165, 233, 0.28)');
-      orb.addColorStop(1, 'rgba(14, 165, 233, 0)');
+      // Restrained top glow
+      const orb = ctx.createRadialGradient(W * 0.5, 110, 40, W * 0.5, 110, 560);
+      orb.addColorStop(0, pal.glow);
+      orb.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = orb;
-      ctx.fillRect(0, 0, W, 680);
+      ctx.fillRect(0, 0, W, 640);
 
-      // Outer glass card frame
-      drawRoundRect(ctx, 56, 56, W - 112, H - 112, 48);
-      ctx.fillStyle = 'rgba(17, 24, 39, 0.72)';
+      // Outer flat instrument-panel card
+      const cx = 56, cy = 56, cw = W - 112, ch = H - 112, cr = 44;
+      drawRoundRect(ctx, cx, cy, cw, ch, cr);
+      ctx.fillStyle = cardFill;
       ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.30)';
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = hairline;
       ctx.stroke();
 
-      // App badge gradient square
-      const badgeGrad = ctx.createLinearGradient(112, 116, 196, 200);
-      badgeGrad.addColorStop(0, '#0ea5e9');
-      badgeGrad.addColorStop(1, '#10b981');
-      drawRoundRect(ctx, 112, 116, 84, 84, 22);
-      ctx.fillStyle = badgeGrad;
-      ctx.fill();
-      ctx.fillStyle = '#090e1a';
-      ctx.font = '800 38px Inter, system-ui, sans-serif';
-      ctx.fillText('TJ', 131, 172);
+      // Crisp top accent rule clipped to card radius
+      ctx.save();
+      drawRoundRect(ctx, cx, cy, cw, ch, cr);
+      ctx.clip();
+      ctx.fillStyle = pal.rule;
+      ctx.fillRect(cx, cy, cw, 6);
+      ctx.restore();
+
+      // Kenworth W900 rounded-square logo badge (fallback to TJ if image unavailable)
+      const lx = 112, ly = 114, ls = 92, lr = 22;
+      const logoImg = (shareLogoImgCache && shareLogoImgCache.complete && shareLogoImgCache.naturalWidth > 0)
+        ? shareLogoImgCache
+        : document.querySelector('img[alt="Truckers Journal Kenworth W900 logo"]');
+
+      ctx.save();
+      drawRoundRect(ctx, lx, ly, ls, ls, lr);
+      ctx.clip();
+      if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
+        const iw = logoImg.naturalWidth, ih = logoImg.naturalHeight;
+        const scale = Math.max(ls / iw, ls / ih);
+        const dw = iw * scale, dh = ih * scale;
+        ctx.drawImage(logoImg, lx + (ls - dw) / 2, ly + (ls - dh) / 2, dw, dh);
+      } else {
+        const badgeGrad = ctx.createLinearGradient(lx, ly, lx + ls, ly + ls);
+        badgeGrad.addColorStop(0, pal.barStart);
+        badgeGrad.addColorStop(1, pal.barEnd);
+        ctx.fillStyle = badgeGrad;
+        ctx.fillRect(lx, ly, ls, ls);
+        ctx.fillStyle = '#090e1a';
+        setFont(800, 40);
+        ctx.textAlign = 'center';
+        ctx.fillText('TJ', lx + ls / 2, ly + 60);
+        ctx.textAlign = 'left';
+      }
+      ctx.restore();
+      drawRoundRect(ctx, lx, ly, ls, ls, lr);
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = pal.primaryBorder;
+      ctx.stroke();
 
       // Brand header
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = '800 44px Inter, system-ui, sans-serif';
-      ctx.fillText('Truckers Journal', 220, 158);
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '600 28px Inter, system-ui, sans-serif';
-      ctx.fillText(companyName || 'Driver Weekly Recap', 220, 196);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = textMain;
+      setFont(800, 44);
+      ctx.fillText('Truckers Journal', 228, 154);
+      ctx.fillStyle = textMuted;
+      setFont(600, 26);
+      ctx.fillText((companyName || 'DRIVER WEEKLY RECAP').toUpperCase(), 228, 192);
 
-      // Week pill
-      drawRoundRect(ctx, 112, 260, 220, 60, 30);
-      ctx.fillStyle = 'rgba(14, 165, 233, 0.18)';
+      // Week pill (auto-sized width)
+      const wkLabel = `WEEK ${w.dispWeek}`;
+      setFont(800, 26);
+      const pillW = Math.max(196, Math.ceil(ctx.measureText(wkLabel).width) + 64);
+      drawRoundRect(ctx, 112, 256, pillW, 56, 28);
+      ctx.fillStyle = pal.primarySoft;
       ctx.fill();
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+      ctx.strokeStyle = pal.primaryBorder;
       ctx.lineWidth = 2;
       ctx.stroke();
-      ctx.fillStyle = '#7dd3fc';
-      ctx.font = '800 28px Inter, system-ui, sans-serif';
-      ctx.fillText(`WEEK ${w.dispWeek}`, 152, 300);
+      ctx.fillStyle = pal.primaryText;
+      ctx.fillText(wkLabel, 112 + 32, 293);
+
+      // Unit pill (subtle right-aligned sibling when set)
+      const unitStr = (w.loads && w.loads[0] && w.loads[0].unit) || (typeof defaultUnit === 'string' ? defaultUnit : '');
+      if (unitStr) {
+        const uLabel = `UNIT ${unitStr}`;
+        setFont(700, 24);
+        const uw = Math.ceil(ctx.measureText(uLabel).width) + 52;
+        drawRoundRect(ctx, W - 112 - uw, 256, uw, 56, 28);
+        ctx.fillStyle = tileFill;
+        ctx.fill();
+        ctx.strokeStyle = hairline;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = textMuted;
+        ctx.fillText(uLabel, W - 112 - uw + 26, 293);
+      }
 
       // Date range
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 50px Inter, system-ui, sans-serif';
-      ctx.fillText(rangeStr, 112, 392);
+      ctx.fillStyle = textMain;
+      setFont(800, 50);
+      ctx.fillText(rangeStr, 112, 384);
 
       // Hero Miles
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '700 24px Inter, system-ui, sans-serif';
-      ctx.fillText('TOTAL MILES DRIVEN', 112, 480);
-      ctx.fillStyle = '#38bdf8';
-      ctx.font = '800 108px Inter, system-ui, sans-serif';
-      ctx.fillText(`${fmtNum(w.totalMiles)} mi`, 112, 594);
-      ctx.fillStyle = '#67e8f9';
-      ctx.font = '700 40px Inter, system-ui, sans-serif';
-      ctx.fillText(`${fmtKm(w.totalMiles)}`, 112, 650);
+      ctx.fillStyle = textMuted;
+      setFont(700, 23);
+      ctx.fillText('TOTAL MILES DRIVEN', 112, 464);
+
+      ctx.fillStyle = pal.primary;
+      setFont(800, 112);
+      ctx.fillText(`${fmtNum(w.totalMiles)} mi`, 112, 578);
+
+      // Metric km + clean loaded/empty breakdown
+      let metaY = 632;
+      if (isKm) {
+        ctx.fillStyle = pal.secondary;
+        setFont(700, 38);
+        ctx.fillText(`${fmtKm(w.totalMiles)}`, 112, metaY);
+        metaY += 46;
+      } else {
+        metaY += 8;
+      }
+      ctx.fillStyle = textMuted;
+      setFont(600, 26);
+      ctx.fillText(`${fmtNum(loadedMi)} loaded  ·  ${fmtNum(emptyMi)} empty mi${w.totalMiles > 0 ? ` (${emptyPct}%)` : ''}`, 112, metaY);
 
       // Divider
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+      const divY = 720;
+      ctx.strokeStyle = hairline;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(112, 704);
-      ctx.lineTo(W - 112, 704);
+      ctx.moveTo(112, divY);
+      ctx.lineTo(W - 112, divY);
       ctx.stroke();
 
       // Stat Tiles row
-      drawRoundRect(ctx, 112, 744, 412, 178, 28);
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      const tileY = 758, tileH = 182, tileW = 412;
+      // Left tile: Trips Logged
+      drawRoundRect(ctx, 112, tileY, tileW, tileH, 26);
+      ctx.fillStyle = tileFill;
       ctx.fill();
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.18)';
+      ctx.strokeStyle = hairline;
+      ctx.lineWidth = 1.8;
       ctx.stroke();
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '700 22px Inter, system-ui, sans-serif';
-      ctx.fillText('TRIPS LOGGED', 148, 796);
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = '800 68px Inter, system-ui, sans-serif';
-      ctx.fillText(`${w.loadCount}`, 148, 878);
+      ctx.fillStyle = textMuted;
+      setFont(700, 22);
+      ctx.fillText('TRIPS LOGGED', 148, tileY + 52);
+      ctx.fillStyle = textMain;
+      setFont(800, 68);
+      ctx.fillText(`${w.loadCount}`, 148, tileY + 134);
 
-      drawRoundRect(ctx, 556, 744, 412, 178, 28);
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      // Right tile: Pay (when shown) or Empty Ratio
+      drawRoundRect(ctx, 556, tileY, tileW, tileH, 26);
+      ctx.fillStyle = tileFill;
       ctx.fill();
-      ctx.strokeStyle = showPay ? 'rgba(16, 185, 129, 0.25)' : 'rgba(251, 191, 36, 0.25)';
+      ctx.strokeStyle = showPay ? pal.payBorder : hairline;
+      ctx.lineWidth = 1.8;
       ctx.stroke();
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '700 22px Inter, system-ui, sans-serif';
+      ctx.fillStyle = textMuted;
+      setFont(700, 22);
       if (showPay) {
-        ctx.fillText(w.paid > 0 ? 'WEEKLY PAID' : 'EST. WEEKLY PAY', 592, 796);
-        ctx.fillStyle = '#34d399';
-        ctx.font = '800 58px Inter, system-ui, sans-serif';
-        ctx.fillText(fmtMoney(payVal, 2), 592, 874);
+        ctx.fillText(w.paid > 0 ? 'WEEKLY PAID' : 'EST. WEEKLY PAY', 592, tileY + 52);
+        ctx.fillStyle = pal.pay;
+        setFont(800, 58);
+        ctx.fillText(fmtMoney(payVal, 2), 592, tileY + 130);
       } else {
-        ctx.fillText('LOADED / EMPTY', 592, 796);
-        ctx.fillStyle = '#fbbf24';
-        ctx.font = '800 38px Inter, system-ui, sans-serif';
-        ctx.fillText(`${fmtNum(w.loadedMiles)} / ${fmtNum(w.dhMiles)} mi`, 592, 868);
+        ctx.fillText('LOADED / EMPTY', 592, tileY + 52);
+        ctx.fillStyle = pal.primary;
+        setFont(800, 38);
+        ctx.fillText(`${fmtNum(loadedMi)} / ${fmtNum(emptyMi)} mi`, 592, tileY + 124);
       }
 
-      // Goal progress bar
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = '700 26px Inter, system-ui, sans-serif';
-      ctx.fillText(goalPct >= 100 ? `WEEKLY GOAL MET  (${goalPct}%)` : `WEEKLY GOAL  ·  ${fmtNum(weeklyGoalMiles)} mi`, 112, 1008);
-      ctx.fillStyle = goalPct >= 100 ? '#34d399' : '#38bdf8';
-      ctx.font = '800 28px Inter, system-ui, sans-serif';
+      // Goal progress bar with 25% / 50% / 75% tick marks
+      const goalY = 1018;
+      ctx.fillStyle = isDaylight ? '#334155' : '#cbd5e1';
+      setFont(700, 25);
+      ctx.fillText(goalPct >= 100 ? `WEEKLY GOAL MET  (${goalPct}%)` : `WEEKLY GOAL  ·  ${fmtNum(weeklyGoalMiles)} mi`, 112, goalY);
+      ctx.fillStyle = goalPct >= 100 ? pal.pay : pal.primary;
+      setFont(800, 28);
       const pctStr = `${goalPct}%`;
-      ctx.fillText(pctStr, W - 112 - ctx.measureText(pctStr).width, 1008);
+      ctx.fillText(pctStr, W - 112 - ctx.measureText(pctStr).width, goalY);
 
-      drawRoundRect(ctx, 112, 1034, W - 224, 30, 15);
-      ctx.fillStyle = 'rgba(30, 41, 59, 0.95)';
+      const barX = 112, barY = 1042, barW = W - 224, barH = 28;
+      drawRoundRect(ctx, barX, barY, barW, barH, 14);
+      ctx.fillStyle = trackBg;
       ctx.fill();
-      const fillW = Math.max(24, Math.min(1, goalPct / 100) * (W - 224));
-      drawRoundRect(ctx, 112, 1034, fillW, 30, 15);
-      const pgGrad = ctx.createLinearGradient(112, 0, W - 112, 0);
-      if (goalPct >= 100) {
-        pgGrad.addColorStop(0, '#10b981');
-        pgGrad.addColorStop(0.55, '#fbbf24');
-        pgGrad.addColorStop(1, '#34d399');
-      } else {
-        pgGrad.addColorStop(0, '#0ea5e9');
-        pgGrad.addColorStop(1, '#10b981');
+
+      const fillW = w.totalMiles > 0 ? Math.max(24, Math.min(1, goalPct / 100) * barW) : 0;
+      if (fillW > 0) {
+        drawRoundRect(ctx, barX, barY, fillW, barH, 14);
+        const pgGrad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+        if (goalPct >= 100) {
+          pgGrad.addColorStop(0, '#10b981');
+          pgGrad.addColorStop(0.55, '#fbbf24');
+          pgGrad.addColorStop(1, '#34d399');
+        } else {
+          pgGrad.addColorStop(0, pal.barStart);
+          pgGrad.addColorStop(1, pal.barEnd);
+        }
+        ctx.fillStyle = pgGrad;
+        ctx.fill();
       }
-      ctx.fillStyle = pgGrad;
-      ctx.fill();
 
-      // Subtle footer
-      ctx.fillStyle = '#64748b';
-      ctx.font = '600 24px Inter, system-ui, sans-serif';
-      ctx.fillText(`${Math.max(0, Object.values(computeStateVisitCounts()).filter(v => v > 0).length)} / 48 States Driven`, 112, 1178);
-      const tag = 'truckers journal';
-      ctx.fillText(tag.toUpperCase(), W - 112 - ctx.measureText(tag.toUpperCase()).width, 1178);
+      // Crisp quarter-mark ticks (25%, 50%, 75%)
+      ctx.save();
+      drawRoundRect(ctx, barX, barY, barW, barH, 14);
+      ctx.clip();
+      ctx.fillStyle = isDaylight ? 'rgba(255, 255, 255, 0.72)' : 'rgba(9, 14, 26, 0.58)';
+      [0.25, 0.5, 0.75].forEach(frac => {
+        ctx.fillRect(Math.round(barX + barW * frac) - 1, barY, 2.5, barH);
+      });
+      ctx.restore();
+
+      // Est. Drive Time row (+ Est. $/hr only when Show Pay is checked)
+      const driveY = 1108;
+      ctx.fillStyle = textMuted;
+      setFont(600, 24);
+      ctx.fillText(`Est. Drive Time: ${fmtNum(estDriveHrsRounded)} hrs (~65 mph)`, 112, driveY);
+      if (showPay && estDriveHrs > 0) {
+        const hrLabel = `Est. ${fmtMoney(estPerHr, 2)}/hr`;
+        ctx.fillStyle = pal.pay;
+        setFont(700, 24);
+        ctx.fillText(hrLabel, W - 112 - ctx.measureText(hrLabel).width, driveY);
+      }
+
+      // Footer rule + subtle metadata
+      ctx.strokeStyle = hairline;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(112, 1152);
+      ctx.lineTo(W - 112, 1152);
+      ctx.stroke();
+
+      ctx.fillStyle = textDim;
+      setFont(600, 23);
+      ctx.fillText(`${Math.max(0, Object.values(computeStateVisitCounts()).filter(v => v > 0).length)} / 48 States Driven`, 112, 1198);
+      const tag = 'TRUCKERS JOURNAL';
+      setFont(700, 22);
+      ctx.fillText(tag, W - 112 - ctx.measureText(tag).width, 1198);
+    }
+
+    async function renderShareCardCanvas() {
+      try {
+        await Promise.all([
+          getShareCardLogoImg(),
+          document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()
+        ]);
+      } catch (_) {}
+      drawShareCardCanvas();
     }
     function openShareCardModal(rawWeekNum) {
       activeShareWeekNum = rawWeekNum;
       document.getElementById('shareCardModal').classList.remove('hidden');
+      drawShareCardCanvas();
       renderShareCardCanvas();
       if (window.lucide) lucide.createIcons();
     }
     function closeShareCardModal() {
       document.getElementById('shareCardModal').classList.add('hidden');
     }
-    function downloadShareCardPng() {
+    async function downloadShareCardPng() {
       const canvas = document.getElementById('shareCardCanvas');
       if (!canvas) return;
+      await renderShareCardCanvas();
       canvas.toBlob((blob) => {
         if (!blob) return;
         const a = document.createElement('a');
@@ -3443,6 +3645,7 @@
     async function nativeShareCardPng() {
       const canvas = document.getElementById('shareCardCanvas');
       if (!canvas) return;
+      await renderShareCardCanvas();
       canvas.toBlob(async (blob) => {
         if (!blob) return;
         const fname = `truckers-journal-week-${dispWeek(activeShareWeekNum)}.png`;
