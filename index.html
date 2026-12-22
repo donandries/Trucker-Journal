@@ -684,7 +684,7 @@
 
       <!-- Subtle Copyright Footer -->
       <footer class="pt-4 pb-6 text-center space-y-0.5">
-        <div class="text-[11px] font-semibold tracking-wide text-slate-400/85">Truckers Journal · v14</div>
+        <div class="text-[11px] font-semibold tracking-wide text-slate-400/85">Truckers Journal · v15</div>
         <div class="text-[10px] text-slate-500/85">© 2026 Don Andries. All rights reserved.</div>
       </footer>
     </section>
@@ -1224,7 +1224,7 @@
     function esc(str) {
       return String(str ?? '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
     }
-    function normCity(str) { return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ').replace(/\./g, ','); }
+    function normCity(str) { return String(str || '').trim().toLowerCase().replace(/[.,;:\-–—]+/g, ' ').replace(/\s+/g, ' ').trim(); }
 
     function showToast(msg, type = 'success') {
       const el = document.getElementById('toast');
@@ -1586,24 +1586,28 @@
                 ${routeText}
               </div>
             </div>
-            <div class="space-y-1 pt-0.5">
-              <div class="text-[10.5px] sm:text-[11px] text-slate-400 whitespace-nowrap overflow-hidden text-ellipsis tnum"><strong class="text-sky-400">${fmtNum(tot)} mi</strong> <span class="km-inline text-cyan-300/75 font-medium">(${fmtKm(tot)})</span> <span class="text-slate-500">· ${fmtNum(l.loadedMiles)} loaded · ${fmtNum(l.dhMiles)} empty</span></div>
-              <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-400 tnum">
-                <span class="font-medium">$${effectiveRate.toFixed(2)}/mi</span>
+            <div class="space-y-1.5 pt-1 border-t border-slate-800/60">
+              <div class="flex items-baseline justify-between gap-2 w-full text-[12px] sm:text-[12.5px] whitespace-nowrap tnum">
+                <span class="shrink-0"><strong class="text-sky-400 font-bold">${fmtNum(tot)} mi</strong> <span class="km-inline text-[11px] text-cyan-300/75 font-medium">(${fmtKm(tot)})</span></span>
+                <span class="text-[11.5px] sm:text-[12px] text-slate-400 font-medium shrink-0">${fmtNum(l.loadedMiles)} loaded · ${fmtNum(l.dhMiles)} empty</span>
+              </div>
+              ${((tot > 0 && (Number(l.dhMiles) || 0) / tot > 0.15) || stopBadge || Number(l.detention) > 0) ? `
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-400 tnum">
                 ${(tot > 0 && (Number(l.dhMiles) || 0) / tot > 0.15) ? `<span class="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-300/90" title="Empty miles exceed 15% of total"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>${Math.round(((Number(l.dhMiles) || 0) / tot) * 100)}% empty</span>` : ''}
                 ${stopBadge}
-                ${Number(l.detention) > 0 ? `<span class="text-amber-400 font-semibold">Det +$${l.detention}</span>` : ''}
-              </div>
+                ${Number(l.detention) > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px] font-bold">Det +$${l.detention}</span>` : ''}
+              </div>` : ''}
               ${l.notes ? `<div class="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2 py-0.5 inline-block">${esc(l.notes)}</div>` : ''}
             </div>
           </div>
-          <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-800">
+          <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-800/80">
             <div class="text-left sm:text-right">
-              <div class="text-xs font-extrabold text-emerald-400">${fmtMoney(est, 2)} est</div>
-              <div class="text-[10px] text-slate-400">${fmtNum(tot)} mi</div>
-              <div class="text-[9px] text-cyan-300/70 font-semibold">${fmtKm(tot)}</div>
+              <div class="text-[13px] sm:text-sm font-extrabold text-emerald-400 tnum">${fmtMoney(est, 2)} est</div>
             </div>
             <div class="flex items-center gap-1.5">
+              <button data-dup-id="${esc(l.id)}" class="btn-tap p-2 rounded-lg bg-slate-800 hover:bg-emerald-500/20 text-slate-400 hover:text-emerald-300" title="Duplicate / rebook lane">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              </button>
               <button data-edit-id="${esc(l.id)}" class="btn-tap p-2 rounded-lg bg-slate-800 hover:bg-sky-500/20 text-slate-300 hover:text-sky-400" title="Edit trip">
                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
               </button>
@@ -1662,6 +1666,9 @@
     function wireEditDeleteButtons(container) {
       container.querySelectorAll('[data-edit-id]').forEach(btn => {
         btn.addEventListener('click', (e) => { e.stopPropagation(); startEditLoad(btn.dataset.editId); });
+      });
+      container.querySelectorAll('[data-dup-id]').forEach(btn => {
+        btn.addEventListener('click', (e) => { e.stopPropagation(); duplicateTrip(btn.dataset.dupId); });
       });
       container.querySelectorAll('[data-delete-id]').forEach(btn => {
         btn.addEventListener('click', (e) => { e.stopPropagation(); deleteLoad(btn.dataset.deleteId); });
@@ -1744,6 +1751,10 @@
             <div class="goal-track-ticks w-full h-2 rounded-full bg-slate-800/90 overflow-hidden">
               <div class="goal-bar-fill ${goalPct >= 100 ? 'goal-met-bar' : ''} h-full rounded-full" style="width: ${Math.min(100, goalPct)}%; ${goalPct >= 100 ? '' : 'background: linear-gradient(90deg, #0ea5e9, #10b981);'}"></div>
             </div>
+            <div class="flex items-center justify-between gap-2 pt-1 text-[10.5px] text-slate-400 border-t border-slate-800/60 tnum">
+              <span>Est. Drive Time: <strong class="text-amber-300">${fmtNum(Math.round(curr.totalMiles / 65))} hrs</strong> <span class="text-slate-500">(~65 mph)</span></span>
+              <span>Avg: <strong class="text-emerald-300">${curr.totalMiles > 0 ? '$' + (currEstPay / curr.totalMiles).toFixed(2) : '$' + driverRate.toFixed(2)}/mi</strong></span>
+            </div>
           </div>
 
           <div class="week-accordion ${currentWeekExpanded ? 'open' : ''}">
@@ -1751,7 +1762,7 @@
               <div class="pt-3 border-t border-slate-800/80 space-y-2.5">
                 <div class="flex items-center justify-between">
                   <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Week ${curr.dispWeek} Trips (${curr.loadCount})</h3>
-                  <span class="text-[10px] text-slate-500">Tap pencil to edit</span>
+                  
                 </div>
                 ${renderChronologicalWeekBody(curr, driverRate, false)}
               </div>
@@ -1836,6 +1847,7 @@
                   <div class="flex flex-wrap items-center gap-1.5">
                     <span class="text-xs sm:text-sm font-bold text-white">${rangeStr}</span>
                     ${badge}
+                    ${(Math.abs(rateForWeek - driverRate) >= 0.005) ? `<span class="px-1.5 py-0.5 rounded bg-slate-800/90 border border-slate-700/70 text-[10px] font-semibold text-slate-300 tnum">$${rateForWeek.toFixed(2)}/mi</span>` : ''}
                   </div>
                   <div class="text-[11px] text-slate-400 mt-0.5">${w.loadCount} trip${w.loadCount === 1 ? '' : 's'} · ${fmtNum(w.loadedMiles)} loaded · ${fmtNum(w.dhMiles)} empty</div>
                 </div>
@@ -2426,10 +2438,15 @@
       const link = document.getElementById('autoDhMapsLink');
       const firstPickup = (formPickups[0] || '').trim();
 
+      clearTimeout(autoDhTimer);
       if (!autoPrevDelivery || !firstPickup || normCity(autoPrevDelivery) === normCity(firstPickup)) {
         autoDhFrom = '';
         autoDhTo = '';
         box.classList.add('hidden');
+        if (autoPrevDelivery && firstPickup && normCity(autoPrevDelivery) === normCity(firstPickup)) {
+          document.getElementById('fDhMiles').value = 0;
+          updateLivePreview();
+        }
         return;
       }
 
@@ -2449,7 +2466,7 @@
           badge.textContent = `${fmtNum(miles)} mi (OSRM)`;
           updateLivePreview();
         } catch (e) {
-          badge.textContent = 'Enter DH manually';
+          badge.textContent = 'Enter empty miles manually';
         }
       }, 650);
     }
@@ -2614,6 +2631,34 @@
       updateLivePreview();
     }
 
+    function duplicateTrip(id) {
+      const l = loads.find(x => x.id === id);
+      if (!l) return;
+      const todayIso = new Date().toISOString().slice(0, 10);
+      document.getElementById('editLoadId').value = '';
+      document.getElementById('formTitle').textContent = `Rebook Lane · Week ${dispWeek(CURRENT_WEEK_NUM)}`;
+      document.getElementById('submitLoadBtn').innerHTML = '<i data-lucide="plus" class="w-4 h-4"></i> Log Rebooked Trip';
+      document.getElementById('fWeek').value = dispWeek(CURRENT_WEEK_NUM);
+      document.getElementById('fUnit').value = l.unit || defaultUnit || '';
+      document.getElementById('fRate').value = driverRate.toFixed(2);
+      document.getElementById('fPickupDate').value = todayIso;
+      document.getElementById('fDeliveryDate').value = todayIso;
+      formPickups = (Array.isArray(l.pickups) && l.pickups.length) ? [...l.pickups] : [l.origin || ''];
+      formDeliveries = (Array.isArray(l.deliveries) && l.deliveries.length) ? [...l.deliveries] : [l.destination || ''];
+      autoPrevDelivery = getPreviousTripLastDelivery(CURRENT_WEEK_NUM, todayIso, '');
+      autoDhFrom = '';
+      autoDhTo = '';
+      document.getElementById('fLoadedMiles').value = l.loadedMiles || 0;
+      document.getElementById('fDhMiles').value = 0;
+      document.getElementById('fDetention').value = 0;
+      document.getElementById('fNotes').value = l.notes || '';
+      renderStopInputs();
+      updateAutoDeadhead();
+      setDistStatus('Lane duplicated — review dates & save when ready.', 'info');
+      switchTab('log');
+      updateLivePreview();
+    }
+
     function startEditLoad(id) {
       const l = loads.find(x => x.id === id);
       if (!l) return;
@@ -2640,7 +2685,7 @@
       document.getElementById('fDetention').value = l.detention || 0;
       document.getElementById('fNotes').value = l.notes || '';
       renderStopInputs();
-      if (autoDhFrom && autoDhTo) {
+      if (autoDhFrom && autoDhTo && normCity(autoDhFrom) !== normCity(autoDhTo)) {
         document.getElementById('autoDhLabel').textContent = `${autoDhFrom} → ${autoDhTo}`;
         document.getElementById('autoDhMilesBadge').textContent = `${fmtNum(l.dhMiles)} mi`;
         document.getElementById('autoDhMapsLink').href = 'https://www.google.com/maps/dir/' + encodeURIComponent(autoDhFrom) + '/' + encodeURIComponent(autoDhTo);
