@@ -1,4 +1,4 @@
-const CACHE_NAME = 'truckers-journal-v27';
+const CACHE_NAME = 'truckers-journal-v28';
 const APP_SHELL = [
   './',
   './index.html',

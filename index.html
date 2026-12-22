@@ -448,6 +448,11 @@
     html[data-text-size="large"] { font-size: 17.5px; }
     html[data-show-km="false"] .km-sub,
     html[data-show-km="false"] .km-inline { display: none !important; }
+    #shareCardCanvas {
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      font-variant-numeric: tabular-nums lining-nums;
+      font-feature-settings: "tnum" 1, "lnum" 1;
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased pb-24 md:pb-10">
@@ -794,8 +799,10 @@
       <!-- Subtle Copyright Footer -->
       <footer class="pt-4 pb-6 text-center space-y-0.5">
         <div class="text-[11px] font-semibold tracking-wide text-slate-400/85">Truckers Journal · v26</div>
-        <div class="text-[10px] text-slate-500/85">© 2026 Don Andries. All rights reserved.</div>
-          <div class="mt-0.5"><a href="mailto:203778@gmail.com" class="text-slate-500 hover:text-sky-400 transition-colors">203778@gmail.com</a></div>
+        <div class="text-[10px] font-normal leading-normal text-slate-500/85">
+          <div>© 2026 Don Andries. All rights reserved.</div>
+          <div class="mt-0.5"><a href="mailto:203778@gmail.com" class="hover:text-sky-400 transition-colors" style="font-size:inherit;font-family:inherit;font-weight:inherit;line-height:inherit;color:inherit;text-decoration:none;">203778@gmail.com</a></div>
+        </div>
       </footer>
     </section>
 
@@ -1142,7 +1149,7 @@
         </button>
       </div>
       <div class="rounded-xl overflow-hidden border border-slate-700/80 bg-[#090e1a] flex items-center justify-center">
-        <canvas id="shareCardCanvas" width="1080" height="1350" class="w-full h-auto max-h-[52vh] object-contain block"></canvas>
+        <canvas id="shareCardCanvas" width="1080" height="1350" class="w-full h-auto max-h-[52vh] object-contain block tnum" style="font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1;"></canvas>
       </div>
       <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer select-none">
         <span class="text-xs font-semibold text-slate-200 inline-flex items-center gap-1.5">
@@ -3289,15 +3296,22 @@
       const isDaylight = activeTheme === 'daylight';
       const isOled = activeTheme === 'oled';
 
-      // Read live computed font family directly from the dashboard so digits match identically on Android Chrome
-      const kpiEl = document.getElementById('kpiYtdVal') || document.body;
+      // Ensure canvas element itself carries tabular-nums ("tnum" 1) so Android Chrome draws Inter's flat-bottom '1' digits
+      canvas.style.fontVariantNumeric = 'tabular-nums lining-nums';
+      canvas.style.fontFeatureSettings = '"tnum" 1, "lnum" 1';
+
+      // Read live computed font family directly from active KPI / body (never monospace fallback)
+      const kpiEl = document.getElementById('kpiEstPay') || document.getElementById('kpiYtdVal') || document.body;
       const computedKpiFont = (kpiEl && window.getComputedStyle) ? window.getComputedStyle(kpiEl).fontFamily : '';
       const computedBodyFont = window.getComputedStyle ? window.getComputedStyle(document.body).fontFamily : '';
-      const rawFont = (computedKpiFont && !/mono/i.test(computedKpiFont)) ? computedKpiFont : ((computedBodyFont && !/mono/i.test(computedBodyFont)) ? computedBodyFont : `'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif`);
-      const FONT = rawFont;
-      const setFont = (weight, size) => {
+      const cleanFont = (computedKpiFont && !/mono/i.test(computedKpiFont))
+        ? computedKpiFont
+        : ((computedBodyFont && !/mono/i.test(computedBodyFont)) ? computedBodyFont : 'Inter, ui-sans-serif, system-ui, sans-serif');
+      const FONT = cleanFont;
+      const setFont = (weight, size, track) => {
         ctx.font = `${weight} ${size}px ${FONT}`;
         try { if ('fontVariantNumeric' in ctx) ctx.fontVariantNumeric = 'tabular-nums'; } catch (_) {}
+        try { if ('letterSpacing' in ctx) ctx.letterSpacing = track || '0px'; } catch (_) {}
       };
 
       // Palette honoring active theme + accent
@@ -3484,7 +3498,7 @@
       ctx.fillText('TOTAL MILES DRIVEN', 112, 464);
 
       ctx.fillStyle = pal.primary;
-      setFont(800, 112);
+      setFont(800, 112, '-0.025em');
       ctx.fillText(`${fmtNum(w.totalMiles)} mi`, 112, 578);
 
       // Metric km + clean loaded/empty breakdown
@@ -3523,7 +3537,7 @@
       setFont(700, 22);
       ctx.fillText('TRIPS LOGGED', 148, tileY + 52);
       ctx.fillStyle = textMain;
-      setFont(800, 68);
+      setFont(800, 68, '-0.02em');
       ctx.fillText(`${w.loadCount}`, 148, tileY + 134);
 
       // Right tile: Pay (when shown) or Empty Ratio
@@ -3538,7 +3552,7 @@
       if (showPay) {
         ctx.fillText(w.paid > 0 ? 'WEEKLY PAID' : 'EST. WEEKLY PAY', 592, tileY + 52);
         ctx.fillStyle = pal.pay;
-        setFont(800, 58);
+        setFont(800, 58, '-0.02em');
         ctx.fillText(fmtMoney(payVal, 2), 592, tileY + 130);
       } else {
         ctx.fillText('LOADED / EMPTY', 592, tileY + 52);
@@ -3625,6 +3639,7 @@
             const fam = (window.getComputedStyle ? window.getComputedStyle(document.body).fontFamily : '') || 'Inter';
             const firstFam = fam.split(',')[0].trim();
             if (firstFam && !/mono/i.test(firstFam)) {
+              fontTasks.push(document.fonts.load(`600 26px ${firstFam}`).catch(() => {}));
               fontTasks.push(document.fonts.load(`700 40px ${firstFam}`).catch(() => {}));
               fontTasks.push(document.fonts.load(`800 112px ${firstFam}`).catch(() => {}));
             }
