@@ -795,6 +795,7 @@
       <footer class="pt-4 pb-6 text-center space-y-0.5">
         <div class="text-[11px] font-semibold tracking-wide text-slate-400/85">Truckers Journal · v26</div>
         <div class="text-[10px] text-slate-500/85">© 2026 Don Andries. All rights reserved.</div>
+          <div class="mt-0.5"><a href="mailto:203778@gmail.com" class="text-slate-500 hover:text-sky-400 transition-colors">203778@gmail.com</a></div>
       </footer>
     </section>
 
@@ -3288,8 +3289,12 @@
       const isDaylight = activeTheme === 'daylight';
       const isOled = activeTheme === 'oled';
 
-      // Exact v21 Modern geometric sans-serif font stack
-      const FONT = `'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`;
+      // Read live computed font family directly from the dashboard so digits match identically on Android Chrome
+      const kpiEl = document.getElementById('kpiYtdVal') || document.body;
+      const computedKpiFont = (kpiEl && window.getComputedStyle) ? window.getComputedStyle(kpiEl).fontFamily : '';
+      const computedBodyFont = window.getComputedStyle ? window.getComputedStyle(document.body).fontFamily : '';
+      const rawFont = (computedKpiFont && !/mono/i.test(computedKpiFont)) ? computedKpiFont : ((computedBodyFont && !/mono/i.test(computedBodyFont)) ? computedBodyFont : `'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif`);
+      const FONT = rawFont;
       const setFont = (weight, size) => {
         ctx.font = `${weight} ${size}px ${FONT}`;
         try { if ('fontVariantNumeric' in ctx) ctx.fontVariantNumeric = 'tabular-nums'; } catch (_) {}
@@ -3451,7 +3456,9 @@
       ctx.fillText(wkLabel, 112 + 32, 293);
 
       // Unit pill (subtle right-aligned sibling when set)
-      const unitStr = (w.loads && w.loads[0] && w.loads[0].unit) || (typeof defaultUnit === 'string' ? defaultUnit : '');
+      const settingsUnit = (typeof defaultUnit === 'string' ? defaultUnit.trim() : '');
+      const fallbackTripUnit = (w.loads && w.loads.length) ? ((w.loads[w.loads.length - 1] && w.loads[w.loads.length - 1].unit) || '') : '';
+      const unitStr = settingsUnit || String(fallbackTripUnit).trim();
       if (unitStr) {
         const uLabel = `UNIT ${unitStr}`;
         setFont(700, 24);
@@ -3611,10 +3618,19 @@
 
     async function renderShareCardCanvas() {
       try {
-        await Promise.all([
-          getShareCardLogoImg(),
-          document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()
-        ]);
+        const fontTasks = [getShareCardLogoImg()];
+        if (document.fonts) {
+          if (document.fonts.ready) fontTasks.push(document.fonts.ready);
+          if (document.fonts.load) {
+            const fam = (window.getComputedStyle ? window.getComputedStyle(document.body).fontFamily : '') || 'Inter';
+            const firstFam = fam.split(',')[0].trim();
+            if (firstFam && !/mono/i.test(firstFam)) {
+              fontTasks.push(document.fonts.load(`700 40px ${firstFam}`).catch(() => {}));
+              fontTasks.push(document.fonts.load(`800 112px ${firstFam}`).catch(() => {}));
+            }
+          }
+        }
+        await Promise.all(fontTasks);
       } catch (_) {}
       drawShareCardCanvas();
     }
