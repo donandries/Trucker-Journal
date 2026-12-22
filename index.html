@@ -136,7 +136,9 @@
     }
     /* v6 App-Store Polish */
     .tnum, [class*="font-extrabold"], .km-sub, table td, table th, input[type="number"] {
+      font-family: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', 'Menlo', 'Consolas', monospace;
       font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
     }
     .hero-card-polish {
       position: relative;
@@ -505,7 +507,7 @@
         </div>
         <div class="relative w-full sm:w-72">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-          <input id="searchInput" type="text" placeholder="Search city, state, unit, or week #..." class="input-field pl-9 pr-8 py-2 text-xs">
+          <input id="searchInput" type="text" placeholder="Search city, state, unit, or week #..." class="input-field pl-10 pr-8 py-2 text-xs" style="padding-left: 2.6rem;">
           <button type="button" id="searchClearBtn" class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition" title="Clear search">
             <i data-lucide="x" class="w-3.5 h-3.5"></i>
           </button>
@@ -793,7 +795,7 @@
 
       <!-- Subtle Copyright Footer -->
       <footer class="pt-4 pb-6 text-center space-y-0.5">
-        <div class="text-[11px] font-semibold tracking-wide text-slate-400/85">Truckers Journal · v21</div>
+        <div class="text-[11px] font-semibold tracking-wide text-slate-400/85">Truckers Journal · v23</div>
         <div class="text-[10px] text-slate-500/85">© 2026 Don Andries. All rights reserved.</div>
       </footer>
     </section>
@@ -1859,7 +1861,7 @@
             </div>
             <div>
               <div class="text-[10px] text-slate-400 uppercase font-semibold">Active Rate</div>
-              <div class="text-xl sm:text-2xl font-extrabold text-emerald-300 mt-0.5">$${driverRate.toFixed(2)}</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-emerald-300 mt-0.5 whitespace-nowrap">$${driverRate.toFixed(2)}/mile</div>
             </div>
           </div>
 
@@ -2242,18 +2244,18 @@
 
         <div class="card milestone-card px-4 py-3">
           <div class="flex items-center justify-between mb-0.5">
+            <span class="text-[10.5px] font-semibold text-slate-400 uppercase tracking-wide">Total Paid (Logged)</span>
+            <i data-lucide="dollar-sign" class="w-3.5 h-3.5 text-emerald-400"></i>
+          </div>
+
+        <div class="card milestone-card px-4 py-3">
+          <div class="flex items-center justify-between mb-0.5">
             <span class="text-[10.5px] font-semibold text-slate-400 uppercase tracking-wide">Avg / Active Week</span>
             <i data-lucide="gauge" class="w-3.5 h-3.5 text-amber-400"></i>
           </div>
           <div id="kpiAvgVal" class="text-xl sm:text-2xl font-extrabold text-amber-400 tracking-tight tnum">${fmtNum(avgMiles)} mi</div>
           <div class="text-[10.5px] text-slate-400 mt-0.5 tnum"><span class="text-cyan-300/80 font-semibold">${fmtKm(avgMiles)}</span> · ${activeWeeks.length} active weeks</div>
         </div>
-
-        <div class="card milestone-card px-4 py-3">
-          <div class="flex items-center justify-between mb-0.5">
-            <span class="text-[10.5px] font-semibold text-slate-400 uppercase tracking-wide">Total Paid (Logged)</span>
-            <i data-lucide="dollar-sign" class="w-3.5 h-3.5 text-emerald-400"></i>
-          </div>
           <div id="kpiPaidVal" class="text-xl sm:text-2xl font-extrabold text-emerald-400 tracking-tight tnum">${fmtMoney(totalPaid, 0)}</div>
           <div class="text-[10.5px] text-emerald-300/75 font-semibold mt-0.5">Statements recorded · All paid weeks</div>
         </div>
@@ -2288,6 +2290,12 @@
       const decMiles = activeMonthsMap.get('2026-12') || 0;
       const avgMonthMiles = activeMonthsMap.size ? Math.round(ytdMiles / activeMonthsMap.size) : 0;
       const crossings = (companyMiles / CROSSING_MI).toFixed(1);
+      const PN_ROME_RT_MI = 2290; // 1,145 mi one-way (1,842.3 km), 2,290 mi / 3,685 km round trip
+      const pnRomeRoundTrips = (companyMiles / PN_ROME_RT_MI).toFixed(1);
+      const ROUTE66_MI = 2448; // 3,940 km
+      const route66Crossings = (companyMiles / ROUTE66_MI).toFixed(1);
+      const NYC_LDN_MI = 3459; // 5,567 km
+      const nycLdnTrips = (companyMiles / NYC_LDN_MI).toFixed(1);
 
       document.getElementById('funStatsGrid').innerHTML = `
         <!-- Earth Laps Animated SVG Ring -->
@@ -2351,6 +2359,57 @@
           <div class="text-[11px] text-slate-400">2,789 mi <span class="text-cyan-300/75 font-semibold">/ 4,488 km</span> per crossing</div>
         </div>
 
+        <!-- Piatra Neamț ↔ Rome Round Trips -->
+        <div class="card milestone-card p-5 bg-gradient-to-br from-[#1f162a] to-[#111827] border-violet-500/25 flex flex-col justify-between gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-violet-300">Piatra Neamț ↔ Rome</div>
+              <div class="text-3xl font-extrabold text-white mt-0.5">${pnRomeRoundTrips}×</div>
+            </div>
+            <span class="w-9 h-9 rounded-xl bg-violet-500/15 text-violet-300 flex items-center justify-center shrink-0">
+              <i data-lucide="plane" class="w-5 h-5"></i>
+            </span>
+          </div>
+          <div class="text-xs text-slate-300 leading-relaxed">
+            Round trips driven: <strong class="text-violet-300">${pnRomeRoundTrips}×</strong> between Piatra Neamț and Rome.
+          </div>
+          <div class="text-[11px] text-slate-400 tnum">1,145 mi <span class="text-cyan-300/75 font-semibold">/ 1,842.3 km</span> one-way · 2,290 mi RT</div>
+        </div>
+
+        <!-- Route 66 Crossings -->
+        <div class="card milestone-card p-5 bg-gradient-to-br from-[#231a0f] to-[#111827] border-amber-500/25 flex flex-col justify-between gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Route 66 Crossings</div>
+              <div class="text-3xl font-extrabold text-white mt-0.5">${route66Crossings}×</div>
+            </div>
+            <span class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-300 flex items-center justify-center shrink-0">
+              <i data-lucide="signpost" class="w-5 h-5"></i>
+            </span>
+          </div>
+          <div class="text-xs text-slate-300 leading-relaxed">
+            Enough miles to run the entire Mother Road <strong class="text-amber-300">${route66Crossings} times</strong>.
+          </div>
+          <div class="text-[11px] text-slate-400 tnum">2,448 mi <span class="text-cyan-300/75 font-semibold">/ 3,940 km</span> per crossing</div>
+        </div>
+
+        <!-- New York ↔ London -->
+        <div class="card milestone-card p-5 bg-gradient-to-br from-[#0f1d2e] to-[#111827] border-cyan-500/25 flex flex-col justify-between gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-cyan-300">New York ↔ London</div>
+              <div class="text-3xl font-extrabold text-white mt-0.5">${nycLdnTrips}×</div>
+            </div>
+            <span class="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-300 flex items-center justify-center shrink-0">
+              <i data-lucide="globe" class="w-5 h-5"></i>
+            </span>
+          </div>
+          <div class="text-xs text-slate-300 leading-relaxed">
+            Equal to crossing the Atlantic <strong class="text-cyan-300">${nycLdnTrips} times</strong> by road distance.
+          </div>
+          <div class="text-[11px] text-slate-400 tnum">3,459 mi <span class="text-cyan-300/75 font-semibold">/ 5,567 km</span> one-way</div>
+        </div>
+
       `;
 
       // Trigger smooth SVG ring & bar animations on next frame
@@ -2374,12 +2433,16 @@
       const longestRoute = longestTrip ? `${longestTrip.origin || 'Origin'} → ${longestTrip.destination || 'Dest'}` : '—';
       const wheelHours = Math.round(companyMiles / 65);
 
+      const paidWeeksOnly = summaries.filter(w => w.paid > 0);
+      const bestPaidWeek = paidWeeksOnly.length ? paidWeeksOnly.reduce((b, w) => (w.paid > b.paid ? w : b), paidWeeksOnly[0]) : null;
+      const totalEstAllTrips = loads.reduce((acc, l) => acc + getTripEstPay(l, driverRate), 0);
+      const avgCpmEarned = companyMiles > 0 ? (totalEstAllTrips / companyMiles) : 0;
       document.getElementById('milestonesGrid').innerHTML = [
         { label: 'Biggest Week', val: biggestWeek ? `${fmtNum(biggestWeek.totalMiles)} mi` : '—', km: biggestWeek ? fmtKm(biggestWeek.totalMiles) : '', sub: biggestWeek ? `Week ${biggestWeek.dispWeek}` : '', color: 'text-amber-400' },
+        { label: 'Best Paycheck', val: bestPaidWeek ? fmtMoney(bestPaidWeek.paid, 0) : '—', km: bestPaidWeek ? `Week ${bestPaidWeek.dispWeek}` : 'No paid wks', sub: 'Top settled week', color: 'text-emerald-400' },
+        { label: 'Avg $/mi Earned', val: `$${avgCpmEarned.toFixed(2)}/mi`, km: 'All logged trips', sub: 'Incl. stops & extra', color: 'text-cyan-300' },
         { label: 'Longest Trip', val: `${fmtNum(longestMi)} mi`, km: fmtKm(longestMi), sub: longestRoute, color: 'text-sky-400' },
-        { label: 'Avg / Week', val: `${fmtNum(avgMiles)} mi`, km: fmtKm(avgMiles), sub: `${activeWeeks.length} active weeks`, color: 'text-white' },
-        { label: 'Trips Delivered', val: fmtNum(loads.length), km: 'All real runs', sub: 'Logged in journal', color: 'text-emerald-400' },
-        { label: 'Est. Wheel Time', val: `${fmtNum(wheelHours)} hrs`, km: '', sub: 'at ~65 mph avg', color: 'text-indigo-300' }
+        { label: 'Trips Delivered', val: fmtNum(loads.length), km: `${fmtNum(wheelHours)} hrs wheel`, sub: 'at ~65 mph avg', color: 'text-indigo-300' }
       ].map(m => `
         <div class="milestone-card p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1">
           <div class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">${m.label}</div>
@@ -2396,11 +2459,11 @@
       const activeSlice = slice.filter(w => w.totalMiles > 0);
       const rangeAvg = activeSlice.length ? Math.round(activeSlice.reduce((s, w) => s + w.totalMiles, 0) / activeSlice.length) : 0;
       const avgLine = slice.map(() => rangeAvg);
-      const paidData = slice.map(w => w.paid);
+      const paidData = slice.map(w => w.paid > 0 ? w.paid : null);
       const estData = slice.map(w => Math.round(w.estPay));
 
       document.getElementById('chartMilesBadge').textContent = `Avg: ${fmtNum(rangeAvg)} mi (${fmtKm(rangeAvg)})`;
-      const paidOnly = paidData.filter(v => v > 0);
+      const paidOnly = paidData.filter(v => v !== null && v > 0);
       const avgPay = paidOnly.length ? Math.round(paidOnly.reduce((a, b) => a + b, 0) / paidOnly.length) : 0;
       document.getElementById('chartPayBadge').textContent = `Avg Paid: ${fmtMoney(avgPay)}/wk`;
 
@@ -2420,7 +2483,7 @@
         data: {
           labels,
           datasets: [
-            { label: 'Paid ($)', data: paidData, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.16)', borderWidth: 2.5, tension: 0.32, fill: true, pointRadius: slice.length > 25 ? 0 : 4, pointHoverRadius: 6 },
+            { label: 'Paid ($)', data: paidData, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.16)', borderWidth: 2.5, tension: 0.32, fill: true, spanGaps: false, pointRadius: slice.length > 25 ? 0 : 4, pointHoverRadius: 6 },
             { label: 'Est. Earnings ($)', data: estData, borderColor: '#f59e0b', borderWidth: 2, borderDash: [5, 4], tension: 0.32, fill: false, pointRadius: slice.length > 25 ? 0 : 2.5, pointHoverRadius: 5 }
           ]
         },
@@ -2429,7 +2492,7 @@
           interaction: { mode: 'index', intersect: false },
           plugins: {
             legend: { display: true, position: 'bottom', labels: { boxWidth: 10, padding: 14, font: { size: 11 } } },
-            tooltip: { backgroundColor: '#0f172a', borderColor: '#334155', borderWidth: 1, padding: 10, callbacks: { label: c => `${c.dataset.label}: ${fmtMoney(c.parsed.y)}` } }
+            tooltip: { backgroundColor: '#0f172a', borderColor: '#334155', borderWidth: 1, padding: 10, callbacks: { label: c => c.parsed.y == null ? `${c.dataset.label}: Pending` : `${c.dataset.label}: ${fmtMoney(c.parsed.y)}` } }
           },
           scales: {
             x: { grid: { display: false }, ticks: { font: { size: 10 }, maxRotation: 0, autoSkip: true } },
