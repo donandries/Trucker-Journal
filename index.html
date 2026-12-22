@@ -111,6 +111,49 @@
       transform: translateY(-2px);
       border-color: rgba(56, 189, 248, 0.35);
     }
+    /* v6 App-Store Polish */
+    .tnum, [class*="font-extrabold"], .km-sub {
+      font-variant-numeric: tabular-nums;
+    }
+    .hero-card-polish {
+      position: relative;
+      background:
+        radial-gradient(110% 70% at 50% -15%, rgba(56, 189, 248, 0.16), transparent 62%),
+        linear-gradient(145deg, #0f2238 0%, #111827 52%, #0e2220 100%);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 18px 42px -24px rgba(14, 165, 233, 0.45);
+    }
+    .card-tap {
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, background-color 180ms ease;
+    }
+    .card-tap:active { transform: scale(0.985); }
+    .btn-tap:active { transform: scale(0.985); }
+    .goal-bar-fill {
+      transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1), background 300ms ease;
+    }
+    .route-dot-pu {
+      width: 7px; height: 7px; border-radius: 999px; flex-shrink: 0;
+      background: #38bdf8; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+    .route-dot-del {
+      width: 7px; height: 7px; border-radius: 999px; flex-shrink: 0;
+      background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+    .route-dot-mid {
+      width: 5px; height: 5px; border-radius: 999px; flex-shrink: 0;
+      background: #94a3b8;
+    }
+    .route-line {
+      height: 2px; width: 18px; border-radius: 999px; flex-shrink: 0;
+      background: linear-gradient(90deg, #38bdf8, #10b981);
+      opacity: 0.85;
+    }
+    .search-hit {
+      border-color: rgba(251, 191, 36, 0.55) !important;
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.2);
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased pb-24 md:pb-10">
@@ -172,7 +215,10 @@
         </div>
         <div class="relative w-full sm:w-72">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-          <input id="searchInput" type="text" placeholder="Search city, week #, date..." class="input-field pl-9 py-2 text-xs">
+          <input id="searchInput" type="text" placeholder="Search city, state, unit, or week #..." class="input-field pl-9 pr-8 py-2 text-xs">
+          <button type="button" id="searchClearBtn" class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition" title="Clear search">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
         </div>
       </div>
 
@@ -297,47 +343,6 @@
         <form id="loadForm" class="card p-5 space-y-4 lg:col-span-2">
           <input type="hidden" id="editLoadId" value="">
 
-          <!-- On-Phone Rate Confirmation Scanner (100% Local Browser Processing) -->
-          <div class="rounded-xl bg-gradient-to-r from-sky-500/10 via-slate-900/80 to-emerald-500/10 border border-sky-500/30 p-3.5 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2.5">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-8 h-8 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0">
-                  <i data-lucide="scan-line" class="w-4 h-4"></i>
-                </div>
-                <div class="min-w-0">
-                  <div class="text-xs font-bold text-white">Scan Rate Con (Photo / PDF)</div>
-                  <div class="text-[10px] text-slate-400">100% local on your phone — zero data leaves this device.</div>
-                </div>
-              </div>
-              <input id="rateConInput" type="file" accept="image/*,application/pdf" class="hidden">
-              <button type="button" id="scanRateConBtn" class="btn-tap inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs shrink-0 shadow-md shadow-sky-900/30">
-                <i data-lucide="file-scan" class="w-3.5 h-3.5"></i> Scan Rate Con
-              </button>
-            </div>
-            <div id="scanProgressWrap" class="hidden space-y-1.5 pt-1">
-              <div class="flex items-center justify-between gap-2 text-[11px]">
-                <span id="scanStatusText" class="text-sky-300 font-semibold">Preparing scanner…</span>
-                <span id="scanPctText" class="text-slate-400 font-bold"></span>
-              </div>
-              <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                <div id="scanProgressBar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-200" style="width: 12%"></div>
-              </div>
-            </div>
-            <div id="scanReviewBanner" class="hidden rounded-lg bg-amber-500/12 border border-amber-500/35 p-2.5 space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5 text-[11px] font-bold text-amber-300">
-                  <i data-lucide="alert-triangle" class="w-3.5 h-3.5 shrink-0"></i>
-                  <span>Review detected details before saving</span>
-                </div>
-                <button type="button" id="scanDismissBtn" class="text-[10px] text-slate-400 hover:text-white font-semibold px-1.5 py-0.5 rounded bg-slate-800/80">Dismiss</button>
-              </div>
-              <p id="scanSummaryText" class="text-[11px] text-slate-300 leading-snug"></p>
-              <details class="text-[11px]">
-                <summary class="cursor-pointer text-sky-400 hover:text-sky-300 font-semibold select-none">View raw scanned text</summary>
-                <pre id="scanRawText" class="mt-1.5 max-h-40 overflow-auto rounded-lg bg-slate-950/90 border border-slate-800 p-2 text-[10px] text-slate-300 whitespace-pre-wrap break-words font-mono"></pre>
-              </details>
-            </div>
-          </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
               <label class="block text-[11px] font-semibold text-slate-400 mb-1">Week # (Display)</label>
@@ -617,6 +622,37 @@
     </div>
   </div>
 
+  <!-- Weekly Miles Goal Modal -->
+  <div id="goalModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card max-w-sm w-full p-5 space-y-4 border-sky-500/30 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i data-lucide="target" class="w-4 h-4 text-sky-400"></i> Weekly Miles Goal
+        </h3>
+        <button id="goalModalCloseBtn" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Set your target miles per week to track progress on the <strong class="text-slate-200">Current</strong> card. Saved locally and in JSON backups.
+      </p>
+      <div class="grid grid-cols-4 gap-2">
+        <button type="button" data-preset-goal="2500" class="preset-goal-btn py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition tnum">2,500</button>
+        <button type="button" data-preset-goal="3000" class="preset-goal-btn py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition tnum">3,000</button>
+        <button type="button" data-preset-goal="3500" class="preset-goal-btn py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition tnum">3,500</button>
+        <button type="button" data-preset-goal="4000" class="preset-goal-btn py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition tnum">4,000</button>
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-400 mb-1">Custom Weekly Goal (miles)</label>
+        <input id="customGoalInput" type="number" step="50" min="100" max="10000" class="input-field font-bold text-sky-400 text-base tnum" placeholder="3000">
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="goalModalCancelBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">Cancel</button>
+        <button id="goalModalSaveBtn" type="button" class="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition">Save Goal</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Confirmation Modal -->
   <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="card max-w-sm w-full p-5 space-y-4 border-slate-700 shadow-2xl">
@@ -647,6 +683,7 @@
     const STORAGE_OFFSET_KEY = 'truckers_journal_public_offset_v1';
     const STORAGE_UNIT_KEY = 'truckers_journal_public_unit_v1';
     const STORAGE_COMPANY_KEY = 'truckers_journal_public_company_v1';
+    const STORAGE_GOAL_KEY = 'truckers_journal_public_goal_v1';
     const STORAGE_LAST_BACKUP_KEY = 'truckers_journal_last_backup_v1';
     const CURRENT_WEEK_NUM = 88;
     const CURRENT_WEEK_MON = '2026-12-21';
@@ -657,6 +694,7 @@
     let weekOffset = -87; // displayWeek = rawWeek + weekOffset
     let defaultUnit = '';
     let companyName = '';
+    let weeklyGoalMiles = 3000;
     let currentTab = 'current';
     let lastMainTab = 'current';
     let chartRange = '8';
@@ -688,6 +726,7 @@
         const so = localStorage.getItem(STORAGE_OFFSET_KEY);
         const su = localStorage.getItem(STORAGE_UNIT_KEY);
         const sc = localStorage.getItem(STORAGE_COMPANY_KEY);
+        const sg = localStorage.getItem(STORAGE_GOAL_KEY);
         loads = sl ? JSON.parse(sl) : JSON.parse(JSON.stringify(DEFAULT_LOADS));
         weeksMeta = sm ? JSON.parse(sm) : JSON.parse(JSON.stringify(DEFAULT_WEEKS_META));
         const pr = sr ? parseFloat(sr) : 0.75;
@@ -696,6 +735,8 @@
         weekOffset = isNaN(po) ? -87 : po;
         defaultUnit = (typeof su === 'string') ? su.trim() : '';
         companyName = (typeof sc === 'string') ? sc.trim() : '';
+        const pg = sg ? parseInt(sg, 10) : 3000;
+        weeklyGoalMiles = (!isNaN(pg) && pg >= 100) ? pg : 3000;
       } catch (e) {
         loads = JSON.parse(JSON.stringify(DEFAULT_LOADS));
         weeksMeta = JSON.parse(JSON.stringify(DEFAULT_WEEKS_META));
@@ -703,6 +744,7 @@
         weekOffset = -87;
         defaultUnit = '';
         companyName = '';
+        weeklyGoalMiles = 3000;
       }
     }
 
@@ -714,6 +756,7 @@
         localStorage.setItem(STORAGE_OFFSET_KEY, String(weekOffset));
         localStorage.setItem(STORAGE_UNIT_KEY, defaultUnit);
         localStorage.setItem(STORAGE_COMPANY_KEY, companyName);
+        localStorage.setItem(STORAGE_GOAL_KEY, String(weeklyGoalMiles));
       } catch (e) {}
     }
 
@@ -933,6 +976,26 @@
       showToast(companyName ? `Company set to ${companyName}` : 'Company name cleared');
     }
 
+    function openGoalModal() {
+      document.getElementById('customGoalInput').value = weeklyGoalMiles;
+      document.querySelectorAll('.preset-goal-btn').forEach(btn => {
+        const match = Number(btn.dataset.presetGoal) === weeklyGoalMiles;
+        btn.className = 'preset-goal-btn py-2 rounded-lg text-xs font-bold transition tnum ' + (match ? 'bg-sky-500 text-slate-950' : 'bg-slate-800 hover:bg-slate-700 text-slate-200');
+      });
+      document.getElementById('goalModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeGoalModal() { document.getElementById('goalModal').classList.add('hidden'); }
+    function applyNewGoal(val) {
+      const n = parseInt(val, 10);
+      if (isNaN(n) || n < 100) { showToast('Enter a valid weekly goal (100+ mi)', 'error'); return; }
+      weeklyGoalMiles = Math.min(20000, n);
+      saveState();
+      renderCurrent();
+      closeGoalModal();
+      showToast(`Weekly goal set to ${fmtNum(weeklyGoalMiles)} mi`);
+    }
+
     function openRateModal() {
       document.getElementById('customRateInput').value = driverRate.toFixed(2);
       document.querySelectorAll('.preset-rate-btn').forEach(btn => {
@@ -981,6 +1044,14 @@
     }
 
     // ====== SHARED TRIP CARD & CHRONOLOGICAL BODY ======
+    function searchMatchesTrip(l) {
+      if (currentTab !== 'weeks') return false;
+      const q = (searchTerm || '').trim().toLowerCase();
+      if (!q) return false;
+      const hay = [l.origin, l.destination, ...(l.pickups || []), ...(l.deliveries || []), l.unit, l.notes, l.pickupDate, l.dhFrom, l.dhTo].join(' ').toLowerCase();
+      return hay.includes(q);
+    }
+
     function renderTripCardHtml(l, fallbackRate, tripIndex = 1) {
       const tot = (Number(l.loadedMiles) || 0) + (Number(l.dhMiles) || 0);
       const effectiveRate = Number(fallbackRate) || driverRate;
@@ -989,8 +1060,14 @@
         ? [...(l.pickups || []), ...(l.deliveries || [])].filter(Boolean)
         : [l.origin, l.destination].filter(Boolean);
       const routeText = allStops.length > 1
-        ? allStops.map(st => `<span class="text-white font-semibold">${esc(st)}</span>`).join('<span class="text-sky-400 mx-1">→</span>')
-        : `<span class="text-white font-semibold">${esc(l.origin || 'Stop')}</span>`;
+        ? `<div class="flex flex-wrap items-center gap-1.5 leading-snug">` + allStops.map((st, i) => {
+            const isFirst = i === 0;
+            const isLast = i === allStops.length - 1;
+            const dot = isFirst ? '<span class="route-dot-pu"></span>' : (isLast ? '<span class="route-dot-del"></span>' : '<span class="route-dot-mid"></span>');
+            const conn = i < allStops.length - 1 ? '<span class="route-line mx-0.5"></span>' : '';
+            return `<span class="inline-flex items-center gap-1.5">${dot}<span class="text-white font-semibold">${esc(st)}</span></span>${conn}`;
+          }).join('') + `</div>`
+        : `<div class="inline-flex items-center gap-1.5"><span class="route-dot-pu"></span><span class="text-white font-semibold">${esc(l.origin || 'Stop')}</span></div>`;
       const stopBadge = Number(l.extraStops) > 0
         ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">+${l.extraStops} extra (+$${l.extraStops * 45})</span>`
         : '';
@@ -1002,7 +1079,7 @@
         : '';
       const wd = getWeekdayBadge(l.pickupDate);
       return `
-        <div class="rounded-xl bg-slate-900/90 border border-slate-800/90 hover:border-slate-700 p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition">
+        <div class="card-tap ${searchMatchesTrip(l) ? 'search-hit' : ''} rounded-xl bg-slate-900/90 border border-slate-800/90 hover:border-slate-700 p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition">
           <div class="flex items-start gap-2.5 min-w-0">
             <div class="flex flex-col items-center gap-1 shrink-0 pt-0.5">
               <span class="px-1.5 py-0.5 rounded-md bg-slate-800 text-[10px] font-extrabold text-white min-w-[28px] text-center">#${tripIndex}</span>
@@ -1107,10 +1184,11 @@
       const currDetPay = curr.loads.reduce((s, l) => s + (Number(l.detention) || 0), 0);
       const currEstPay = curr.totalMiles * driverRate + currStopsPay + currDetPay;
       const rangeStr = getMonSunRange(curr.startDate || CURRENT_WEEK_MON);
+      const goalPct = weeklyGoalMiles > 0 ? Math.round((curr.totalMiles / weeklyGoalMiles) * 100) : 0;
 
       const box = document.getElementById('currentWeekCard');
       box.innerHTML = `
-        <div class="card p-4 sm:p-6 bg-gradient-to-br from-[#0f2238] via-[#111827] to-[#0f2321] border-sky-500/35 space-y-5">
+        <div class="card hero-card-polish p-4 sm:p-6 space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2 mb-1.5">
@@ -1152,6 +1230,21 @@
             </div>
           </div>
 
+          <!-- Clickable Weekly Miles Goal Bar -->
+          <button type="button" id="currGoalBtn" class="btn-tap w-full text-left rounded-xl bg-slate-900/55 hover:bg-slate-900/80 border border-slate-800/80 hover:border-sky-500/35 px-3 py-2.5 space-y-1.5 transition" title="Tap to edit weekly miles goal">
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <span class="font-semibold text-slate-300 inline-flex items-center gap-1.5">
+                <i data-lucide="target" class="w-3.5 h-3.5 text-sky-400"></i>
+                Weekly Goal
+                <i data-lucide="pencil" class="w-2.5 h-2.5 text-slate-500"></i>
+              </span>
+              <span class="font-bold tnum ${goalPct >= 100 ? 'text-emerald-400' : 'text-sky-300'}">${fmtNum(curr.totalMiles)} / ${fmtNum(weeklyGoalMiles)} mi (${goalPct}%)</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-slate-800/90 overflow-hidden">
+              <div class="goal-bar-fill h-full rounded-full" style="width: ${Math.min(100, goalPct)}%; background: ${goalPct >= 100 ? 'linear-gradient(90deg, #10b981, #34d399)' : 'linear-gradient(90deg, #0ea5e9, #10b981)'};"></div>
+            </div>
+          </button>
+
           <div class="week-accordion ${currentWeekExpanded ? 'open' : ''}">
             <div>
               <div class="pt-3 border-t border-slate-800/80 space-y-2.5">
@@ -1173,6 +1266,7 @@
       document.getElementById('currWeekNumBtn').addEventListener('click', openWeekModal);
       document.getElementById('currRateBtn').addEventListener('click', openRateModal);
       document.getElementById('currUnitBtn').addEventListener('click', openUnitModal);
+      document.getElementById('currGoalBtn').addEventListener('click', openGoalModal);
       document.getElementById('currWeekToggleBtn').addEventListener('click', () => {
         currentWeekExpanded = !currentWeekExpanded;
         renderCurrent();
@@ -1199,7 +1293,7 @@
         if (q) {
           const hay = [
             'w' + w.dispWeek, 'week ' + w.dispWeek, w.startDate,
-            ...w.loads.flatMap(l => [l.origin, l.destination, ...(l.pickups || []), ...(l.deliveries || []), l.notes, l.pickupDate, l.dhFrom, l.dhTo])
+            ...w.loads.flatMap(l => [l.origin, l.destination, ...(l.pickups || []), ...(l.deliveries || []), l.unit, l.notes, l.pickupDate, l.dhFrom, l.dhTo])
           ].join(' ').toLowerCase();
           return hay.includes(q);
         }
@@ -1885,7 +1979,6 @@
       document.getElementById('submitLoadBtn').innerHTML = '<i data-lucide="save" class="w-4 h-4"></i> Save Trip';
       document.getElementById('fWeek').value = dispWeek(rawWeekNum);
       document.getElementById('fUnit').value = defaultUnit || '';
-      resetScanBanner();
       document.getElementById('fRate').value = driverRate.toFixed(2);
       const todayIso = CURRENT_WEEK_MON;
       document.getElementById('fPickupDate').value = todayIso;
@@ -1985,7 +2078,7 @@
       el.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
     }
     function getBackupJsonString() {
-      return JSON.stringify({ app: 'Truckers Journal', version: 4, loads, weeksMeta, driverRate, weekOffset, defaultUnit, companyName, exportedAt: new Date().toISOString() }, null, 2);
+      return JSON.stringify({ app: 'Truckers Journal', version: 5, loads, weeksMeta, driverRate, weekOffset, defaultUnit, companyName, weeklyGoalMiles, exportedAt: new Date().toISOString() }, null, 2);
     }
     function exportCSV() {
       const headers = ['id','week','dispWeek','periodStart','pickupDate','dhFrom','dhTo','dhMiles','origin','deliveryDate','destination','loadedMiles','extraStops','detention','rate','unit','notes'];
@@ -2038,6 +2131,7 @@
           if (typeof parsed.weekOffset === 'number' && !isNaN(parsed.weekOffset)) weekOffset = Math.round(parsed.weekOffset);
           if (typeof parsed.defaultUnit === 'string') defaultUnit = parsed.defaultUnit.trim().toUpperCase();
           if (typeof parsed.companyName === 'string') companyName = parsed.companyName.trim();
+          if (typeof parsed.weeklyGoalMiles === 'number' && parsed.weeklyGoalMiles >= 100) weeklyGoalMiles = Math.round(parsed.weeklyGoalMiles);
           saveState();
           updateRateLabels();
           renderCurrent();
@@ -2052,294 +2146,6 @@
       reader.readAsText(file);
     }
 
-
-    // ====== ON-PHONE RATE CONFIRMATION SCANNER (100% LOCAL) ======
-    const US_STATES = new Set([
-      'AL','AK','AZ','AR','CA','CO','CT','DE','FL','GA','HI','ID','IL','IN','IA','KS','KY','LA','ME','MD',
-      'MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC',
-      'SD','TN','TX','UT','VT','VA','WA','WV','WI','WY','DC'
-    ]);
-    const MONTH_MAP = {
-      jan:1, january:1, feb:2, february:2, mar:3, march:3, apr:4, april:4, may:5, jun:6, june:6,
-      jul:7, july:7, aug:8, august:8, sep:9, sept:9, september:9, oct:10, october:10, nov:11, november:11, dec:12, december:12
-    };
-    const _loadedScripts = new Map();
-    function loadScriptOnce(url) {
-      if (_loadedScripts.has(url)) return _loadedScripts.get(url);
-      const p = new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = url;
-        s.async = true;
-        s.onload = () => resolve();
-        s.onerror = () => { _loadedScripts.delete(url); reject(new Error('CDN load failed: ' + url)); };
-        document.head.appendChild(s);
-      });
-      _loadedScripts.set(url, p);
-      return p;
-    }
-
-    function resetScanBanner() {
-      const pw = document.getElementById('scanProgressWrap');
-      const rb = document.getElementById('scanReviewBanner');
-      if (pw) pw.classList.add('hidden');
-      if (rb) rb.classList.add('hidden');
-    }
-
-    function setScanProgress(msg, pct = null) {
-      const pw = document.getElementById('scanProgressWrap');
-      const st = document.getElementById('scanStatusText');
-      const pt = document.getElementById('scanPctText');
-      const bar = document.getElementById('scanProgressBar');
-      if (!pw) return;
-      pw.classList.remove('hidden');
-      st.textContent = msg;
-      if (pct !== null && !isNaN(pct)) {
-        const clamped = Math.max(4, Math.min(100, Math.round(pct)));
-        pt.textContent = clamped + '%';
-        bar.style.width = clamped + '%';
-      } else {
-        pt.textContent = '';
-        bar.style.width = '30%';
-      }
-    }
-
-    function toIsoDate(y, m, d) {
-      let yr = Number(y), mo = Number(m), dy = Number(d);
-      if (yr < 100) yr += (yr >= 70 ? 1900 : 2000);
-      if (yr < 2000 || yr > 2100 || mo < 1 || mo > 12 || dy < 1 || dy > 31) return '';
-      return `${yr}-${String(mo).padStart(2, '0')}-${String(dy).padStart(2, '0')}`;
-    }
-
-    function extractDatesFromText(chunk) {
-      const out = [];
-      let m;
-      const reIso = /\b(20\d{2})[-\/](0?[1-9]|1[0-2])[-\/](0?[1-9]|[12]\d|3[01])\b/g;
-      while ((m = reIso.exec(chunk)) !== null) {
-        const iso = toIsoDate(m[1], m[2], m[3]);
-        if (iso && !out.includes(iso)) out.push(iso);
-      }
-      const reUs = /\b(0?[1-9]|1[0-2])[\/\-](0?[1-9]|[12]\d|3[01])[\/\-](20\d{2}|\d{2})\b/g;
-      while ((m = reUs.exec(chunk)) !== null) {
-        const iso = toIsoDate(m[3], m[1], m[2]);
-        if (iso && !out.includes(iso)) out.push(iso);
-      }
-      const reMon = /\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t|tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s+(0?[1-9]|[12]\d|3[01])(?:st|nd|rd|th)?,?\s+(20\d{2})\b/gi;
-      while ((m = reMon.exec(chunk)) !== null) {
-        const mo = MONTH_MAP[m[1].toLowerCase().replace(/\.$/, '')];
-        const iso = mo ? toIsoDate(m[3], mo, m[2]) : '';
-        if (iso && !out.includes(iso)) out.push(iso);
-      }
-      return out;
-    }
-
-    function titleCaseCity(raw) {
-      return raw.trim().replace(/\s+/g, ' ').toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase());
-    }
-
-    function extractCitiesFromText(chunk) {
-      const found = [];
-      const badWords = /^(?:po|p\.o\.|box|suite|ste|apt|unit|road|rd|ave|avenue|street|st|blvd|drive|dr|hwy|highway|phone|fax|tel|email|date|time|appt|ref|load|order|rate|total|carrier|broker|page|usa|us|bill|to)$/i;
-      const reCity = /\b([A-Za-z][A-Za-z .'-]{1,28}?)\s*,\s*([A-Z]{2})\b(?:\s+\d{5}(?:-\d{4})?)?/g;
-      let m;
-      while ((m = reCity.exec(chunk)) !== null) {
-        const st = m[2].toUpperCase();
-        if (!US_STATES.has(st)) continue;
-        let city = m[1].replace(/^(?:.*[:;\n|]|\b(?:at|in|from|to|city|location|addr|address|shipper|consignee|receiver|pickup|delivery|origin|dest|destination|pu|del)\b\s*)/i, '').trim();
-        city = city.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, '').trim();
-        // Keep last 3 words max if a street/company leaked before the city
-        const words = city.split(/\s+/).filter(Boolean);
-        if (words.length > 3) city = words.slice(-2).join(' ');
-        if (!city || city.length < 2 || badWords.test(city)) continue;
-        const formatted = `${titleCaseCity(city)}, ${st}`;
-        if (!found.includes(formatted)) found.push(formatted);
-      }
-      return found;
-    }
-
-    function parseRateConText(rawText) {
-      const text = String(rawText || '').replace(/\r/g, '\n');
-      const lines = text.split(/\n+/).map(l => l.trim()).filter(Boolean);
-      const puChunks = [];
-      const delChunks = [];
-      const rePu = /\b(?:pick\s*[-\s]?up|shipper|origin|load\s+at|pu\s*(?:#|1|date|loc|addr|:)|stop\s*1\b)/i;
-      const reDel = /\b(?:deliver(?:y|ies)|consignee|receiver|dest(?:ination)?|unload(?:ing)?|del\s*(?:#|1|date|loc|addr|:)|drop\s*off|stop\s*2\b)/i;
-
-      let activeSection = '';
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        const hasPu = rePu.test(line);
-        const hasDel = reDel.test(line);
-        if (hasPu && !hasDel) { activeSection = 'pu'; }
-        else if (hasDel && !hasPu) { activeSection = 'del'; }
-        else if (hasPu && hasDel) {
-          puChunks.push(line);
-          delChunks.push(line);
-          continue;
-        }
-        const ctx = [line, lines[i + 1] || '', lines[i + 2] || ''].join(' ');
-        if (activeSection === 'pu' && puChunks.length < 8) puChunks.push(line);
-        else if (activeSection === 'del' && delChunks.length < 8) delChunks.push(line);
-        if (hasPu && lines[i + 1]) puChunks.push(ctx);
-        if (hasDel && lines[i + 1]) delChunks.push(ctx);
-      }
-
-      const puText = puChunks.join('\n');
-      const delText = delChunks.join('\n');
-      const puCities = extractCitiesFromText(puText);
-      const delCities = extractCitiesFromText(delText);
-      const allCities = extractCitiesFromText(text);
-
-      let pickupCity = puCities[0] || '';
-      let deliveryCity = delCities.find(c => normCity(c) !== normCity(pickupCity)) || delCities[0] || '';
-      if (!pickupCity && allCities.length >= 1) pickupCity = allCities[0];
-      if (!deliveryCity && allCities.length >= 2) deliveryCity = allCities.find(c => normCity(c) !== normCity(pickupCity)) || allCities[1];
-
-      const puDates = extractDatesFromText(puText);
-      const delDates = extractDatesFromText(delText);
-      const allDates = extractDatesFromText(text);
-      let pickupDate = puDates[0] || '';
-      let deliveryDate = delDates.find(d => d >= pickupDate) || delDates[0] || '';
-      if (!pickupDate && allDates.length >= 1) pickupDate = allDates[0];
-      if (!deliveryDate && allDates.length >= 2) {
-        const later = allDates.filter(d => d >= pickupDate);
-        deliveryDate = later[1] || later[0] || '';
-      }
-
-      return { pickupCity, deliveryCity, pickupDate, deliveryDate, allCities, allDates };
-    }
-
-    async function extractTextFromPdf(file) {
-      setScanProgress('Loading PDF reader…', 15);
-      await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
-      const pdfjsLib = window.pdfjsLib;
-      if (!pdfjsLib) throw new Error('PDF.js unavailable');
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
-      setScanProgress('Reading PDF text…', 35);
-      const buf = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-      const pagesToRead = Math.min(pdf.numPages, 3);
-      let nativeText = '';
-      for (let p = 1; p <= pagesToRead; p++) {
-        const page = await pdf.getPage(p);
-        const content = await page.getTextContent();
-        // Preserve line breaks roughly by Y coordinate
-        let lastY = null;
-        const pageLines = [];
-        for (const item of content.items) {
-          const y = item.transform ? Math.round(item.transform[5]) : null;
-          if (lastY !== null && y !== null && Math.abs(y - lastY) > 4) pageLines.push('\n');
-          pageLines.push(item.str + ' ');
-          lastY = y;
-        }
-        nativeText += pageLines.join('') + '\n';
-      }
-
-      // If PDF has enough embedded text, return it directly
-      if (nativeText.replace(/\s+/g, '').length >= 60) {
-        setScanProgress('Parsing rate confirmation…', 90);
-        return nativeText.trim();
-      }
-
-      // Fallback: scanned PDF — render page 1 (and 2 if present) to canvas and run Tesseract OCR
-      setScanProgress('Scanned PDF detected — loading OCR…', 45);
-      await loadScriptOnce('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
-      if (!window.Tesseract) throw new Error('Tesseract unavailable');
-      let ocrText = '';
-      const ocrPages = Math.min(pdf.numPages, 2);
-      for (let p = 1; p <= ocrPages; p++) {
-        setScanProgress(`Rendering PDF page ${p}/${ocrPages}…`, 50 + (p - 1) * 15);
-        const page = await pdf.getPage(p);
-        const viewport = page.getViewport({ scale: 2.0 });
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.round(viewport.width);
-        canvas.height = Math.round(viewport.height);
-        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-        const res = await window.Tesseract.recognize(canvas, 'eng', {
-          logger: (m) => {
-            if (m.status === 'recognizing text' && typeof m.progress === 'number') {
-              const pct = Math.round(m.progress * 100);
-              setScanProgress(`Scanning PDF page ${p}/${ocrPages}…`, 55 + pct * 0.4);
-            }
-          }
-        });
-        ocrText += (res && res.data && res.data.text ? res.data.text : '') + '\n';
-      }
-      return ocrText.trim();
-    }
-
-    async function extractTextFromImage(file) {
-      setScanProgress('Loading OCR scanner…', 15);
-      await loadScriptOnce('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
-      if (!window.Tesseract) throw new Error('Tesseract unavailable');
-      setScanProgress('Scanning image text…', 25);
-      const res = await window.Tesseract.recognize(file, 'eng', {
-        logger: (m) => {
-          if (m.status === 'recognizing text' && typeof m.progress === 'number') {
-            const pct = Math.round(m.progress * 100);
-            setScanProgress(`Scanning image text…`, 25 + pct * 0.7);
-          }
-        }
-      });
-      return (res && res.data && res.data.text ? res.data.text : '').trim();
-    }
-
-    async function handleRateConFile(file) {
-      if (!file) return;
-      const btn = document.getElementById('scanRateConBtn');
-      const rb = document.getElementById('scanReviewBanner');
-      rb.classList.add('hidden');
-      if (btn) btn.disabled = true;
-
-      try {
-        const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
-        const rawText = isPdf ? await extractTextFromPdf(file) : await extractTextFromImage(file);
-        if (!rawText || rawText.length < 10) {
-          setScanProgress('No readable text found — try a clearer photo or enter details manually.', 100);
-          showToast('Could not read text from this file', 'info');
-          return;
-        }
-
-        const parsed = parseRateConText(rawText);
-        const foundParts = [];
-        if (parsed.pickupDate) {
-          document.getElementById('fPickupDate').value = parsed.pickupDate;
-          foundParts.push(`PU Date: ${parsed.pickupDate}`);
-        }
-        if (parsed.deliveryDate) {
-          document.getElementById('fDeliveryDate').value = parsed.deliveryDate;
-          foundParts.push(`Del Date: ${parsed.deliveryDate}`);
-        }
-        if (parsed.pickupCity) {
-          formPickups[0] = parsed.pickupCity;
-          foundParts.push(`PU: ${parsed.pickupCity}`);
-        }
-        if (parsed.deliveryCity) {
-          formDeliveries[0] = parsed.deliveryCity;
-          foundParts.push(`Del: ${parsed.deliveryCity}`);
-        }
-        renderStopInputs();
-        updateLivePreview();
-        updateGoogleMapsLink();
-        if (parsed.pickupCity) updateAutoDeadhead();
-        if (parsed.pickupCity && parsed.deliveryCity) scheduleAutoDistance();
-
-        document.getElementById('scanProgressWrap').classList.add('hidden');
-        document.getElementById('scanSummaryText').textContent = foundParts.length
-          ? 'Detected: ' + foundParts.join(' · ')
-          : 'Scanned text successfully, but could not confidently match City, ST or dates — open raw text below to check.';
-        document.getElementById('scanRawText').textContent = rawText;
-        rb.classList.remove('hidden');
-        if (window.lucide) lucide.createIcons();
-        showToast(foundParts.length ? 'Rate con scanned — please review details' : 'Scanned text ready to review', foundParts.length ? 'success' : 'info');
-      } catch (err) {
-        console.error(err);
-        setScanProgress('Offline or scanner library unavailable — connect to internet once to load the local scanner, or enter trip manually.', 100);
-        showToast('Scanner needs internet once to load — enter manually offline', 'error');
-      } finally {
-        if (btn) btn.disabled = false;
-      }
-    }
 
     // ====== INIT ======
     window.addEventListener('DOMContentLoaded', () => {
@@ -2377,13 +2183,12 @@
       document.getElementById('companyClearBtn').addEventListener('click', () => applyNewCompany(''));
       document.getElementById('companyModalSaveBtn').addEventListener('click', () => applyNewCompany(document.getElementById('customCompanyInput').value));
 
-      // Rate Confirmation Scanner (100% local)
-      document.getElementById('scanRateConBtn').addEventListener('click', () => document.getElementById('rateConInput').click());
-      document.getElementById('rateConInput').addEventListener('change', (e) => {
-        if (e.target.files && e.target.files[0]) handleRateConFile(e.target.files[0]);
-        e.target.value = '';
-      });
-      document.getElementById('scanDismissBtn').addEventListener('click', resetScanBanner);
+      // Weekly Miles Goal Modal
+      document.getElementById('goalModalCloseBtn').addEventListener('click', closeGoalModal);
+      document.getElementById('goalModalCancelBtn').addEventListener('click', closeGoalModal);
+      document.getElementById('goalModalSaveBtn').addEventListener('click', () => applyNewGoal(document.getElementById('customGoalInput').value));
+      document.querySelectorAll('.preset-goal-btn').forEach(btn => btn.addEventListener('click', () => applyNewGoal(btn.dataset.presetGoal)));
+
 
       // Confirm Modal
       document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
@@ -2465,7 +2270,17 @@
       });
 
       // Weeks search & filters
-      document.getElementById('searchInput').addEventListener('input', (e) => { searchTerm = e.target.value; renderWeeks(); });
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        searchTerm = e.target.value;
+        document.getElementById('searchClearBtn').classList.toggle('hidden', !searchTerm.trim());
+        renderWeeks();
+      });
+      document.getElementById('searchClearBtn').addEventListener('click', () => {
+        searchTerm = '';
+        document.getElementById('searchInput').value = '';
+        document.getElementById('searchClearBtn').classList.add('hidden');
+        renderWeeks();
+      });
       document.querySelectorAll('.filter-pill').forEach(pill => {
         pill.addEventListener('click', () => {
           currentFilter = pill.dataset.filter;
@@ -2513,6 +2328,7 @@
           weekOffset = -87;
           defaultUnit = '';
           companyName = '';
+          weeklyGoalMiles = 3000;
           saveState();
           updateRateLabels();
           renderCurrent();
