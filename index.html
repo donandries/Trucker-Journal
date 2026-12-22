@@ -357,11 +357,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">Truckers <span class="text-sky-400">Journal</span></h1>
-          <div class="flex items-center flex-nowrap mt-0.5 text-[11px] text-slate-400">
-            <button type="button" id="headerCompanyBtn" title="Tap to set Company Name" class="btn-tap inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700/80 text-slate-200 font-semibold tracking-wide cursor-pointer max-w-full text-left leading-tight">
-              <span id="headerCompanyLabel" class="break-words">Driver Log</span> <i data-lucide="pencil" class="w-2.5 h-2.5 opacity-70 shrink-0"></i>
-            </button>
-          </div>
+          <div id="headerCompanyLabel" class="mt-0.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.09em] text-slate-400 leading-tight break-words max-w-full">Driver Log</div>
         </div>
       </div>
 
@@ -536,43 +532,6 @@
         <p class="text-xs text-slate-400">Customize driver defaults, cab appearance, and private backups.</p>
       </div>
 
-      <!-- Driver Defaults -->
-      <div class="card p-4 sm:p-5 space-y-4">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="text-sm font-bold text-white flex items-center gap-2">
-            <i data-lucide="truck" class="w-4 h-4 text-sky-400"></i> Driver Defaults
-          </h3>
-          <span class="text-[11px] text-slate-400">Used for new trips</span>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Company Name</label>
-            <input id="setCompanyInput" type="text" maxlength="48" class="input-field text-sm" placeholder="e.g. Horizon Freight LLC">
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Default Unit #</label>
-            <input id="setUnitInput" type="text" maxlength="24" class="input-field text-sm uppercase" placeholder="e.g. 1042">
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Default Pay Rate ($ / mi)</label>
-            <input id="setRateInput" type="number" step="0.01" min="0" max="20" class="input-field text-sm font-bold text-emerald-400 tnum" placeholder="0.75">
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Extra Stop Pay ($ / stop)</label>
-            <input id="setExtraStopPayInput" type="number" step="1" min="0" max="500" class="input-field text-sm font-bold text-emerald-400 tnum" placeholder="45">
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Weekly Miles Goal</label>
-            <input id="setGoalInput" type="number" step="50" min="100" max="20000" class="input-field text-sm font-bold text-sky-400 tnum" placeholder="3000">
-          </div>
-        </div>
-        <div class="flex justify-end">
-          <button type="button" id="saveSettingsDefaultsBtn" class="btn-tap inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs shadow-md shadow-sky-900/30">
-            <i data-lucide="save" class="w-3.5 h-3.5"></i> Save Defaults
-          </button>
-        </div>
-      </div>
-
       <!-- Appearance -->
       <div class="card p-4 sm:p-5 space-y-4">
         <h3 class="text-sm font-bold text-white flex items-center gap-2">
@@ -627,6 +586,43 @@
         </label>
       </div>
 
+      <!-- Driver Defaults -->
+      <div class="card p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <i data-lucide="truck" class="w-4 h-4 text-sky-400"></i> Driver Defaults
+          </h3>
+          <span class="text-[11px] text-slate-400">Used for new trips</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Company Name</label>
+            <input id="setCompanyInput" type="text" maxlength="48" class="input-field text-sm" placeholder="e.g. Horizon Freight LLC">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Default Unit #</label>
+            <input id="setUnitInput" type="text" maxlength="24" class="input-field text-sm uppercase" placeholder="e.g. 1042">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Default Pay Rate ($ / mi)</label>
+            <input id="setRateInput" type="number" step="0.01" min="0" max="20" class="input-field text-sm font-bold text-emerald-400 tnum" placeholder="0.75">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Extra Stop Pay ($ / stop)</label>
+            <input id="setExtraStopPayInput" type="number" step="1" min="0" max="500" class="input-field text-sm font-bold text-emerald-400 tnum" placeholder="45">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Weekly Miles Goal</label>
+            <input id="setGoalInput" type="number" step="50" min="100" max="20000" class="input-field text-sm font-bold text-sky-400 tnum" placeholder="3000">
+          </div>
+        </div>
+        <div class="flex justify-end">
+          <button type="button" id="saveSettingsDefaultsBtn" class="btn-tap inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs shadow-md shadow-sky-900/30">
+            <i data-lucide="save" class="w-3.5 h-3.5"></i> Save Defaults
+          </button>
+        </div>
+      </div>
+
       <!-- Export, Share to Drive & Import Backup -->
       <div class="card p-4 sm:p-5 space-y-3">
         <div class="flex flex-wrap items-start justify-between gap-2">
@@ -658,7 +654,7 @@
 
       <!-- Subtle Copyright Footer -->
       <footer class="pt-4 pb-6 text-center space-y-0.5">
-        <div class="text-[11px] font-semibold tracking-wide text-slate-400/85">Truckers Journal · v9</div>
+        <div class="text-[11px] font-semibold tracking-wide text-slate-400/85">Truckers Journal · v10</div>
         <div class="text-[10px] text-slate-500/85">© 2026 Don Andries. All rights reserved.</div>
       </footer>
     </section>
@@ -1612,12 +1608,12 @@
                 <button type="button" id="currWeekNumBtn" class="btn-tap inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/35 text-sky-300 cursor-pointer" title="Tap to personalize Week #">
                   <i data-lucide="calendar-clock" class="w-3 h-3"></i> Week ${curr.dispWeek} <i data-lucide="pencil" class="w-2.5 h-2.5"></i>
                 </button>
-                <button type="button" id="currRateBtn" class="btn-tap inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold cursor-pointer" title="Tap to change Pay per Mile">
-                  $${driverRate.toFixed(2)}/mi <i data-lucide="pencil" class="w-2.5 h-2.5"></i>
-                </button>
-                <button type="button" id="currUnitBtn" class="btn-tap inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/35 text-cyan-300 text-[11px] font-bold cursor-pointer" title="Tap to set default Unit #">
-                  <i data-lucide="truck" class="w-3 h-3"></i> ${defaultUnit ? `UNIT ${esc(defaultUnit)}` : 'UNIT —'} <i data-lucide="pencil" class="w-2.5 h-2.5"></i>
-                </button>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold tnum">
+                  $${driverRate.toFixed(2)}/mi
+                </span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-800/80 border border-slate-700/70 text-cyan-300 text-[11px] font-bold tnum">
+                  <i data-lucide="truck" class="w-3 h-3 opacity-80"></i> ${defaultUnit ? `UNIT ${esc(defaultUnit)}` : 'UNIT —'}
+                </span>
               </div>
               <div class="text-base sm:text-lg font-bold text-white">${rangeStr}</div>
               <div class="text-xs text-slate-400 mt-0.5">${curr.loadCount} trip${curr.loadCount === 1 ? '' : 's'} logged · Mon → Sun cycle</div>
@@ -1652,21 +1648,20 @@
             </div>
           </div>
 
-          <!-- Clickable Weekly Miles Goal Bar -->
-          <button type="button" id="currGoalBtn" class="btn-tap w-full text-left rounded-xl bg-slate-900/55 hover:bg-slate-900/80 border border-slate-800/80 hover:border-sky-500/35 px-3 py-2.5 space-y-1.5 transition" title="Tap to edit weekly miles goal">
+          <!-- Sleek Read-Only Weekly Miles Goal Bar -->
+          <div class="w-full rounded-xl bg-slate-900/55 border border-slate-800/80 px-3.5 py-2.5 space-y-1.5">
             <div class="flex items-center justify-between gap-2 text-[11px]">
               <span class="font-semibold text-slate-300 inline-flex items-center gap-1.5 flex-wrap">
                 <i data-lucide="target" class="w-3.5 h-3.5 ${goalPct >= 100 ? 'text-amber-400' : 'text-sky-400'}"></i>
                 Weekly Goal
                 ${goalPct >= 100 ? '<span class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[9px] font-extrabold uppercase tracking-wider">Goal Met</span>' : ''}
-                <i data-lucide="pencil" class="w-2.5 h-2.5 text-slate-500"></i>
               </span>
               <span class="font-bold tnum ${goalPct >= 100 ? 'text-emerald-400' : 'text-sky-300'}">${fmtNum(curr.totalMiles)} / ${fmtNum(weeklyGoalMiles)} mi (${goalPct}%)</span>
             </div>
             <div class="w-full h-1.5 rounded-full bg-slate-800/90 overflow-hidden">
               <div class="goal-bar-fill ${goalPct >= 100 ? 'goal-met-bar' : ''} h-full rounded-full" style="width: ${Math.min(100, goalPct)}%; ${goalPct >= 100 ? '' : 'background: linear-gradient(90deg, #0ea5e9, #10b981);'}"></div>
             </div>
-          </button>
+          </div>
 
           <div class="week-accordion ${currentWeekExpanded ? 'open' : ''}">
             <div>
@@ -1687,9 +1682,6 @@
       `;
 
       document.getElementById('currWeekNumBtn').addEventListener('click', openWeekModal);
-      document.getElementById('currRateBtn').addEventListener('click', openRateModal);
-      document.getElementById('currUnitBtn').addEventListener('click', openUnitModal);
-      document.getElementById('currGoalBtn').addEventListener('click', openGoalModal);
       document.getElementById('currShareCardBtn').addEventListener('click', () => openShareCardModal(curr.week));
       document.getElementById('currWeekToggleBtn').addEventListener('click', () => {
         currentWeekExpanded = !currentWeekExpanded;
@@ -3158,7 +3150,6 @@
       document.getElementById('unitModalSaveBtn').addEventListener('click', () => applyNewUnit(document.getElementById('customUnitInput').value));
 
       // Company Name Modal
-      document.getElementById('headerCompanyBtn').addEventListener('click', openCompanyModal);
       document.getElementById('companyModalCloseBtn').addEventListener('click', closeCompanyModal);
       document.getElementById('companyModalCancelBtn').addEventListener('click', closeCompanyModal);
       document.getElementById('companyClearBtn').addEventListener('click', () => applyNewCompany(''));
