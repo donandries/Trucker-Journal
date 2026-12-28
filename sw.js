@@ -1,7 +1,10 @@
-const CACHE_NAME = 'truckers-journal-v30';
+const CACHE_NAME = 'truckers-journal-v31';
 const APP_SHELL = [
   './',
   './index.html',
+  './styles.css',
+  './map-data.js',
+  './app.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
@@ -9,15 +12,17 @@ const APP_SHELL = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(APP_SHELL))
+      .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
-    ).then(() => self.clients.claim())
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
@@ -26,8 +31,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  // Only handle same-origin app shell requests; never intercept external APIs
-  // (Nominatim, OSRM, Google Maps, fonts, CDNs).
+  // Only cache same-origin app shell assets (app has zero required CDN dependencies).
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
